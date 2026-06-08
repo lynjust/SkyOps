@@ -1,0 +1,9 @@
+skill_id: solar_inspection_skill
+name: Solar Inspection Skill
+mission_type: solar_inspection
+required_payloads:
+  - rgb
+  - thermal
+expected_outputs:
+  - defect_findings
+  - inspection_report

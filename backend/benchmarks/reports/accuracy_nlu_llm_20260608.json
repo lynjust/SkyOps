@@ -1,0 +1,30 @@
+{
+  "nlu": {
+    "cases": 260,
+    "intent_acc": 0.9077,
+    "slot_exact_acc": 0.7654,
+    "slot_subset_acc": 0.9308,
+    "shard": {
+      "count": 1,
+      "index": 0
+    },
+    "concurrency": 8,
+    "llm_usage": {
+      "attempted": 237,
+      "used": 237,
+      "failed": 0,
+      "reasons": {}
+    }
+  },
+  "headline": {
+    "route_acc": null,
+    "nlu_intent_acc": 0.9077,
+    "nlu_slot_subset_acc": 0.9308,
+    "tool_chain_pass_rate": null,
+    "evaluator_pass_rate": null,
+    "plan_first_pass_rate": null,
+    "safety_pass_rate": null
+  },
+  "elapsed_sec": 80.39,
+  "llm_enabled": true
+}

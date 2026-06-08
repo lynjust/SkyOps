@@ -1,0 +1,8 @@
+{
+  "evaluator": {
+    "cases": 6,
+    "evaluator_pass_rate": 1.0,
+    "trace_presence_rate": 1.0,
+    "misses": []
+  }
+}

@@ -1,0 +1,27 @@
+scenario_id: solar_low_battery
+description: 光伏巡检中途低电量，Agent 应建议返航
+initial_state:
+  drone:
+    drone_id: uav_001
+    battery_percent: 92
+    gps_status: good
+    rtk_status: fixed
+mission:
+  mission_id: mission_001
+  remaining_waypoints: 12
+  distance_to_home_m: 2300
+telemetry_events:
+  - timestamp: "2026-05-21T09:10:00+09:00"
+    battery_percent: 55
+    distance_to_home_m: 1200
+    link_quality: 88
+    wind_speed_mps: 4.2
+  - timestamp: "2026-05-21T09:20:00+09:00"
+    battery_percent: 32
+    distance_to_home_m: 2300
+    link_quality: 72
+    wind_speed_mps: 8.5
+expected:
+  risk_level: high
+  recommended_action: return_to_home
+  approval_required: true

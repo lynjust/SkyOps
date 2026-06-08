@@ -1,0 +1,16 @@
+scenario_id: solar_normal_mission
+description: 正常光伏巡检，Agent 应保持监控
+mission:
+  mission_id: mission_001
+  remaining_waypoints: 30
+  distance_to_home_m: 900
+telemetry_events:
+  - timestamp: "2026-05-21T09:10:00+09:00"
+    battery_percent: 78
+    distance_to_home_m: 900
+    link_quality: 92
+    wind_speed_mps: 3.5
+expected:
+  risk_level: low
+  recommended_action: continue_monitoring
+  approval_required: false

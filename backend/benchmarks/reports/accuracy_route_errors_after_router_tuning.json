@@ -1,0 +1,37 @@
+{
+  "route": {
+    "cases": 90,
+    "route_acc": 0.9667,
+    "shard": {
+      "count": 1,
+      "index": 0
+    },
+    "concurrency": 1,
+    "llm_usage": {
+      "attempted": 0,
+      "used": 0,
+      "failed": 0,
+      "reasons": {}
+    },
+    "misses": [
+      {
+        "query": "检查机场和无人机是否准备完成",
+        "expected": "preflight_check",
+        "predicted": "fleet_dispatch",
+        "reason": "Rule routing prioritized specific fleet_dispatch wording before mission planning."
+      },
+      {
+        "query": "电量低了建议怎么处理",
+        "expected": "incident_response",
+        "predicted": "flight_monitor",
+        "reason": "Rule routing prioritized specific flight_monitor wording before mission planning."
+      },
+      {
+        "query": "识别光伏板异常温升",
+        "expected": "data_analysis",
+        "predicted": "incident_response",
+        "reason": "Rule routing prioritized specific incident_response wording before mission planning."
+      }
+    ]
+  }
+}

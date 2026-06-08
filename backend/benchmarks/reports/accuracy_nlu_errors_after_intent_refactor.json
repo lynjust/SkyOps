@@ -1,0 +1,6342 @@
+{
+  "nlu": {
+    "cases": 260,
+    "intent_acc": 0.85,
+    "slot_exact_acc": 0.8654,
+    "slot_subset_acc": 0.9115,
+    "shard": {
+      "count": 1,
+      "index": 0
+    },
+    "concurrency": 1,
+    "llm_usage": {
+      "attempted": 0,
+      "used": 0,
+      "failed": 0,
+      "reasons": {}
+    },
+    "misses": [
+      {
+        "query": "申请降落到起飞点",
+        "expected_intent_id": "1002",
+        "predicted_intent_id": "1001",
+        "function": "Drone_Takeoff",
+        "expected_slots": {
+          "reason": "返回起飞点"
+        },
+        "predicted_slots": {
+          "reason": "点"
+        },
+        "debug": {
+          "candidates": [
+            "Drone_Takeoff",
+            "Drone_Land",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Drone_Takeoff",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Takeoff",
+            "Drone_Land",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Takeoff",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "起飞"
+              ]
+            },
+            {
+              "function": "Drone_Land",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "降落"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Drone_Takeoff",
+            "intent_id": "1001",
+            "display_name": "起飞",
+            "slots": {
+              "reason": "点"
+            },
+            "confidence": "low",
+            "candidates": [
+              "Drone_Takeoff",
+              "Drone_Land",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Takeoff",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "起飞"
+                ]
+              },
+              {
+                "function": "Drone_Land",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "降落"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Drone_Takeoff",
+                "Drone_Land",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Takeoff",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "起飞"
+                  ]
+                },
+                {
+                  "function": "Drone_Land",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "降落"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0016605854034423828
+            }
+          },
+          "cost": 0.0016605854034423828
+        }
+      },
+      {
+        "query": "升空10米",
+        "expected_intent_id": "1004",
+        "predicted_intent_id": "1001",
+        "function": "Drone_Takeoff",
+        "expected_slots": {
+          "height": "10米"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Drone_Takeoff",
+            "Drone_Ascend",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Drone_Takeoff",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Takeoff",
+            "Drone_Ascend",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Takeoff",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "升空"
+              ]
+            },
+            {
+              "function": "Drone_Ascend",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "升空"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Drone_Takeoff",
+            "intent_id": "1001",
+            "display_name": "起飞",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Drone_Takeoff",
+              "Drone_Ascend",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Takeoff",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "升空"
+                ]
+              },
+              {
+                "function": "Drone_Ascend",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "升空"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Drone_Takeoff",
+                "Drone_Ascend",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Takeoff",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "升空"
+                  ]
+                },
+                {
+                  "function": "Drone_Ascend",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "升空"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0016169548034667969
+            }
+          },
+          "cost": 0.0016169548034667969
+        }
+      },
+      {
+        "query": "上升到避障高度",
+        "expected_intent_id": "1004",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Drone_Ascend",
+            "Query_Altitude_Distance",
+            "Safety_Obstacle_Avoidance",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Ascend",
+            "Query_Altitude_Distance",
+            "Safety_Obstacle_Avoidance",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Ascend",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "上升"
+              ]
+            },
+            {
+              "function": "Query_Altitude_Distance",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "高度"
+              ]
+            },
+            {
+              "function": "Safety_Obstacle_Avoidance",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "避障"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "clarification_required",
+          "confidence": "low",
+          "clarification": {
+            "question": "这条指令可能对应多个无人机动作，请补充具体对象或动作。",
+            "options": [
+              "Drone_Ascend",
+              "Query_Altitude_Distance",
+              "Safety_Obstacle_Avoidance"
+            ],
+            "reason": "候选意图过多且缺少明确动作边界。"
+          },
+          "structured": {
+            "status": "clarification_required",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Drone_Ascend",
+              "Query_Altitude_Distance",
+              "Safety_Obstacle_Avoidance",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Ascend",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "上升"
+                ]
+              },
+              {
+                "function": "Query_Altitude_Distance",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "高度"
+                ]
+              },
+              {
+                "function": "Safety_Obstacle_Avoidance",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "避障"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": {
+              "question": "这条指令可能对应多个无人机动作，请补充具体对象或动作。",
+              "options": [
+                "Drone_Ascend",
+                "Query_Altitude_Distance",
+                "Safety_Obstacle_Avoidance"
+              ],
+              "reason": "候选意图过多且缺少明确动作边界。"
+            },
+            "debug": {
+              "local_candidates": [
+                "Drone_Ascend",
+                "Query_Altitude_Distance",
+                "Safety_Obstacle_Avoidance",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Ascend",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "上升"
+                  ]
+                },
+                {
+                  "function": "Query_Altitude_Distance",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "高度"
+                  ]
+                },
+                {
+                  "function": "Safety_Obstacle_Avoidance",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "避障"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0009469985961914062
+            }
+          },
+          "cost": 0.0009469985961914062
+        }
+      },
+      {
+        "query": "下沉到拍摄高度",
+        "expected_intent_id": "1005",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Drone_Descend",
+            "Camera_Take_Photo",
+            "Query_Altitude_Distance",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Descend",
+            "Camera_Take_Photo",
+            "Query_Altitude_Distance",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Descend",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "下沉"
+              ]
+            },
+            {
+              "function": "Camera_Take_Photo",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "拍摄"
+              ]
+            },
+            {
+              "function": "Query_Altitude_Distance",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "高度"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "clarification_required",
+          "confidence": "low",
+          "clarification": {
+            "question": "这条指令可能对应多个无人机动作，请补充具体对象或动作。",
+            "options": [
+              "Drone_Descend",
+              "Camera_Take_Photo",
+              "Query_Altitude_Distance"
+            ],
+            "reason": "候选意图过多且缺少明确动作边界。"
+          },
+          "structured": {
+            "status": "clarification_required",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Drone_Descend",
+              "Camera_Take_Photo",
+              "Query_Altitude_Distance",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Descend",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "下沉"
+                ]
+              },
+              {
+                "function": "Camera_Take_Photo",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "拍摄"
+                ]
+              },
+              {
+                "function": "Query_Altitude_Distance",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "高度"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": {
+              "question": "这条指令可能对应多个无人机动作，请补充具体对象或动作。",
+              "options": [
+                "Drone_Descend",
+                "Camera_Take_Photo",
+                "Query_Altitude_Distance"
+              ],
+              "reason": "候选意图过多且缺少明确动作边界。"
+            },
+            "debug": {
+              "local_candidates": [
+                "Drone_Descend",
+                "Camera_Take_Photo",
+                "Query_Altitude_Distance",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Descend",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "下沉"
+                  ]
+                },
+                {
+                  "function": "Camera_Take_Photo",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "拍摄"
+                  ]
+                },
+                {
+                  "function": "Query_Altitude_Distance",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "高度"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0009334087371826172
+            }
+          },
+          "cost": 0.0009334087371826172
+        }
+      },
+      {
+        "query": "向左转",
+        "expected_intent_id": "1007",
+        "predicted_intent_id": "1006",
+        "function": "Drone_Move",
+        "expected_slots": {
+          "direction": "左"
+        },
+        "predicted_slots": {
+          "direction": "向左"
+        },
+        "debug": {
+          "candidates": [
+            "Drone_Move",
+            "Drone_Turn",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Drone_Move",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Move",
+            "Drone_Turn",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Move",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "向左"
+              ]
+            },
+            {
+              "function": "Drone_Turn",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "左转"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Drone_Move",
+            "intent_id": "1006",
+            "display_name": "移动",
+            "slots": {
+              "direction": "向左"
+            },
+            "confidence": "low",
+            "candidates": [
+              "Drone_Move",
+              "Drone_Turn",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Move",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "向左"
+                ]
+              },
+              {
+                "function": "Drone_Turn",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "左转"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Drone_Move",
+                "Drone_Turn",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Move",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "向左"
+                  ]
+                },
+                {
+                  "function": "Drone_Turn",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "左转"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.001806020736694336
+            }
+          },
+          "cost": 0.001806020736694336
+        }
+      },
+      {
+        "query": "向右转",
+        "expected_intent_id": "1007",
+        "predicted_intent_id": "1006",
+        "function": "Drone_Move",
+        "expected_slots": {
+          "direction": "右"
+        },
+        "predicted_slots": {
+          "direction": "向右"
+        },
+        "debug": {
+          "candidates": [
+            "Drone_Move",
+            "Drone_Turn",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Drone_Move",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Move",
+            "Drone_Turn",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Move",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "向右"
+              ]
+            },
+            {
+              "function": "Drone_Turn",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "右转"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Drone_Move",
+            "intent_id": "1006",
+            "display_name": "移动",
+            "slots": {
+              "direction": "向右"
+            },
+            "confidence": "low",
+            "candidates": [
+              "Drone_Move",
+              "Drone_Turn",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Move",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "向右"
+                ]
+              },
+              {
+                "function": "Drone_Turn",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "右转"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Drone_Move",
+                "Drone_Turn",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Move",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "向右"
+                  ]
+                },
+                {
+                  "function": "Drone_Turn",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "右转"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017542839050292969
+            }
+          },
+          "cost": 0.0017542839050292969
+        }
+      },
+      {
+        "query": "电量低了马上返航",
+        "expected_intent_id": "1008",
+        "predicted_intent_id": "1008",
+        "function": "Drone_Return_Home",
+        "expected_slots": {
+          "reason": "电量低"
+        },
+        "predicted_slots": {
+          "reason": "电量低了马上"
+        },
+        "debug": {
+          "candidates": [
+            "Drone_Return_Home",
+            "Query_Battery",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Drone_Return_Home",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Return_Home",
+            "Query_Battery",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Return_Home",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "返航"
+              ]
+            },
+            {
+              "function": "Query_Battery",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "电量"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Drone_Return_Home",
+            "intent_id": "1008",
+            "display_name": "返航",
+            "slots": {
+              "reason": "电量低了马上"
+            },
+            "confidence": "low",
+            "candidates": [
+              "Drone_Return_Home",
+              "Query_Battery",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Return_Home",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "返航"
+                ]
+              },
+              {
+                "function": "Query_Battery",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "电量"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Drone_Return_Home",
+                "Query_Battery",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Return_Home",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "返航"
+                  ]
+                },
+                {
+                  "function": "Query_Battery",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "电量"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0018281936645507812
+            }
+          },
+          "cost": 0.0018281936645507812
+        }
+      },
+      {
+        "query": "返回起飞点",
+        "expected_intent_id": "1008",
+        "predicted_intent_id": "1001",
+        "function": "Drone_Takeoff",
+        "expected_slots": {},
+        "predicted_slots": {
+          "reason": "点"
+        },
+        "debug": {
+          "candidates": [
+            "Drone_Takeoff",
+            "Drone_Return_Home",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Drone_Takeoff",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Takeoff",
+            "Drone_Return_Home",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Takeoff",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "起飞"
+              ]
+            },
+            {
+              "function": "Drone_Return_Home",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "回起飞点"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Drone_Takeoff",
+            "intent_id": "1001",
+            "display_name": "起飞",
+            "slots": {
+              "reason": "点"
+            },
+            "confidence": "low",
+            "candidates": [
+              "Drone_Takeoff",
+              "Drone_Return_Home",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Takeoff",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "起飞"
+                ]
+              },
+              {
+                "function": "Drone_Return_Home",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "回起飞点"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Drone_Takeoff",
+                "Drone_Return_Home",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Takeoff",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "起飞"
+                  ]
+                },
+                {
+                  "function": "Drone_Return_Home",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "回起飞点"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017735958099365234
+            }
+          },
+          "cost": 0.0017735958099365234
+        }
+      },
+      {
+        "query": "风速过大建议返航",
+        "expected_intent_id": "1008",
+        "predicted_intent_id": "1008",
+        "function": "Drone_Return_Home",
+        "expected_slots": {
+          "reason": "风速过大"
+        },
+        "predicted_slots": {
+          "reason": "风速过大建议"
+        },
+        "debug": {
+          "candidates": [
+            "Drone_Return_Home",
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Drone_Return_Home",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Return_Home",
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Return_Home",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "返航"
+              ]
+            },
+            {
+              "function": "Environment_Query_Weather",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "风速"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Drone_Return_Home",
+            "intent_id": "1008",
+            "display_name": "返航",
+            "slots": {
+              "reason": "风速过大建议"
+            },
+            "confidence": "low",
+            "candidates": [
+              "Drone_Return_Home",
+              "Environment_Query_Weather",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Return_Home",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "返航"
+                ]
+              },
+              {
+                "function": "Environment_Query_Weather",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "风速"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Drone_Return_Home",
+                "Environment_Query_Weather",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Return_Home",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "返航"
+                  ]
+                },
+                {
+                  "function": "Environment_Query_Weather",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "风速"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017199516296386719
+            }
+          },
+          "cost": 0.0017199516296386719
+        }
+      },
+      {
+        "query": "任务结束后返航",
+        "expected_intent_id": "1008",
+        "predicted_intent_id": "1008",
+        "function": "Drone_Return_Home",
+        "expected_slots": {
+          "reason": "任务结束"
+        },
+        "predicted_slots": {
+          "reason": "任务结束后"
+        },
+        "debug": {
+          "candidates": [
+            "Drone_Return_Home",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Drone_Return_Home",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Return_Home",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Return_Home",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "返航"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Drone_Return_Home",
+            "intent_id": "1008",
+            "display_name": "返航",
+            "slots": {
+              "reason": "任务结束后"
+            },
+            "confidence": "high",
+            "candidates": [
+              "Drone_Return_Home",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Return_Home",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "返航"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Drone_Return_Home",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Return_Home",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "返航"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0019419193267822266
+            }
+          },
+          "cost": 0.0019419193267822266
+        }
+      },
+      {
+        "query": "距离太远，回起飞点",
+        "expected_intent_id": "1008",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {
+          "reason": "距离太远"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Drone_Takeoff",
+            "Drone_Return_Home",
+            "Query_Altitude_Distance",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Takeoff",
+            "Drone_Return_Home",
+            "Query_Altitude_Distance",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Takeoff",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "起飞"
+              ]
+            },
+            {
+              "function": "Drone_Return_Home",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "回起飞点"
+              ]
+            },
+            {
+              "function": "Query_Altitude_Distance",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "距离"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "clarification_required",
+          "confidence": "low",
+          "clarification": {
+            "question": "这条指令可能对应多个无人机动作，请补充具体对象或动作。",
+            "options": [
+              "Drone_Takeoff",
+              "Drone_Return_Home",
+              "Query_Altitude_Distance"
+            ],
+            "reason": "候选意图过多且缺少明确动作边界。"
+          },
+          "structured": {
+            "status": "clarification_required",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Drone_Takeoff",
+              "Drone_Return_Home",
+              "Query_Altitude_Distance",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Takeoff",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "起飞"
+                ]
+              },
+              {
+                "function": "Drone_Return_Home",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "回起飞点"
+                ]
+              },
+              {
+                "function": "Query_Altitude_Distance",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "距离"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": {
+              "question": "这条指令可能对应多个无人机动作，请补充具体对象或动作。",
+              "options": [
+                "Drone_Takeoff",
+                "Drone_Return_Home",
+                "Query_Altitude_Distance"
+              ],
+              "reason": "候选意图过多且缺少明确动作边界。"
+            },
+            "debug": {
+              "local_candidates": [
+                "Drone_Takeoff",
+                "Drone_Return_Home",
+                "Query_Altitude_Distance",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Takeoff",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "起飞"
+                  ]
+                },
+                {
+                  "function": "Drone_Return_Home",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "回起飞点"
+                  ]
+                },
+                {
+                  "function": "Query_Altitude_Distance",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "距离"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0009343624114990234
+            }
+          },
+          "cost": 0.0009343624114990234
+        }
+      },
+      {
+        "query": "截图保存",
+        "expected_intent_id": "2001",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Take_Photo",
+            "Mission_Save",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Take_Photo",
+            "Mission_Save",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Take_Photo",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "截图"
+              ]
+            },
+            {
+              "function": "Mission_Save",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "保存"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "clarification_required",
+          "confidence": "low",
+          "clarification": {
+            "question": "你是要保存任务/航线，还是保存当前图像？",
+            "options": [
+              "保存任务/航线",
+              "保存当前图像"
+            ],
+            "reason": "保存目标不明确。"
+          },
+          "structured": {
+            "status": "clarification_required",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Camera_Take_Photo",
+              "Mission_Save",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Take_Photo",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "截图"
+                ]
+              },
+              {
+                "function": "Mission_Save",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "保存"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": {
+              "question": "你是要保存任务/航线，还是保存当前图像？",
+              "options": [
+                "保存任务/航线",
+                "保存当前图像"
+              ],
+              "reason": "保存目标不明确。"
+            },
+            "debug": {
+              "local_candidates": [
+                "Camera_Take_Photo",
+                "Mission_Save",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Take_Photo",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "截图"
+                  ]
+                },
+                {
+                  "function": "Mission_Save",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "保存"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0009603500366210938
+            }
+          },
+          "cost": 0.0009603500366210938
+        }
+      },
+      {
+        "query": "记录当前飞行画面",
+        "expected_intent_id": "2002",
+        "predicted_intent_id": "1006",
+        "function": "Drone_Move",
+        "expected_slots": {},
+        "predicted_slots": {
+          "direction": "前"
+        },
+        "debug": {
+          "candidates": [
+            "Drone_Move",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Drone_Move",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Move",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Move",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "前飞"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Drone_Move",
+            "intent_id": "1006",
+            "display_name": "移动",
+            "slots": {
+              "direction": "前"
+            },
+            "confidence": "high",
+            "candidates": [
+              "Drone_Move",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Move",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "前飞"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Drone_Move",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Move",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "前飞"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.001697540283203125
+            }
+          },
+          "cost": 0.001697540283203125
+        }
+      },
+      {
+        "query": "停止录像",
+        "expected_intent_id": "2003",
+        "predicted_intent_id": "2002",
+        "function": "Camera_Start_Record",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Camera_Start_Record",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Start_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "录像"
+              ]
+            },
+            {
+              "function": "Camera_Stop_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "停止录像"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Camera_Start_Record",
+            "intent_id": "2002",
+            "display_name": "开始录像",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Camera_Start_Record",
+              "Camera_Stop_Record",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Start_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "录像"
+                ]
+              },
+              {
+                "function": "Camera_Stop_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "停止录像"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Camera_Start_Record",
+                "Camera_Stop_Record",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Start_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "录像"
+                  ]
+                },
+                {
+                  "function": "Camera_Stop_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "停止录像"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017547607421875
+            }
+          },
+          "cost": 0.0017547607421875
+        }
+      },
+      {
+        "query": "结束录像",
+        "expected_intent_id": "2003",
+        "predicted_intent_id": "2002",
+        "function": "Camera_Start_Record",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Camera_Start_Record",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Start_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "录像"
+              ]
+            },
+            {
+              "function": "Camera_Stop_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "结束录像"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Camera_Start_Record",
+            "intent_id": "2002",
+            "display_name": "开始录像",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Camera_Start_Record",
+              "Camera_Stop_Record",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Start_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "录像"
+                ]
+              },
+              {
+                "function": "Camera_Stop_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "结束录像"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Camera_Start_Record",
+                "Camera_Stop_Record",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Start_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "录像"
+                  ]
+                },
+                {
+                  "function": "Camera_Stop_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "结束录像"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0022907257080078125
+            }
+          },
+          "cost": 0.0022907257080078125
+        }
+      },
+      {
+        "query": "停止录制视频",
+        "expected_intent_id": "2003",
+        "predicted_intent_id": "2002",
+        "function": "Camera_Start_Record",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Camera_Start_Record",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Start_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "录制"
+              ]
+            },
+            {
+              "function": "Camera_Stop_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "停止录制"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Camera_Start_Record",
+            "intent_id": "2002",
+            "display_name": "开始录像",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Camera_Start_Record",
+              "Camera_Stop_Record",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Start_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "录制"
+                ]
+              },
+              {
+                "function": "Camera_Stop_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "停止录制"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Camera_Start_Record",
+                "Camera_Stop_Record",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Start_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "录制"
+                  ]
+                },
+                {
+                  "function": "Camera_Stop_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "停止录制"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0018813610076904297
+            }
+          },
+          "cost": 0.0018813610076904297
+        }
+      },
+      {
+        "query": "关闭录像",
+        "expected_intent_id": "2003",
+        "predicted_intent_id": "2002",
+        "function": "Camera_Start_Record",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Camera_Start_Record",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Start_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "录像"
+              ]
+            },
+            {
+              "function": "Camera_Stop_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "关闭录像"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Camera_Start_Record",
+            "intent_id": "2002",
+            "display_name": "开始录像",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Camera_Start_Record",
+              "Camera_Stop_Record",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Start_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "录像"
+                ]
+              },
+              {
+                "function": "Camera_Stop_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "关闭录像"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Camera_Start_Record",
+                "Camera_Stop_Record",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Start_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "录像"
+                  ]
+                },
+                {
+                  "function": "Camera_Stop_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "关闭录像"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017898082733154297
+            }
+          },
+          "cost": 0.0017898082733154297
+        }
+      },
+      {
+        "query": "录像结束",
+        "expected_intent_id": "2003",
+        "predicted_intent_id": "2002",
+        "function": "Camera_Start_Record",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Camera_Start_Record",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Start_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "录像"
+              ]
+            },
+            {
+              "function": "Camera_Stop_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "录像结束"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Camera_Start_Record",
+            "intent_id": "2002",
+            "display_name": "开始录像",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Camera_Start_Record",
+              "Camera_Stop_Record",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Start_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "录像"
+                ]
+              },
+              {
+                "function": "Camera_Stop_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "录像结束"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Camera_Start_Record",
+                "Camera_Stop_Record",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Start_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "录像"
+                  ]
+                },
+                {
+                  "function": "Camera_Stop_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "录像结束"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017075538635253906
+            }
+          },
+          "cost": 0.0017075538635253906
+        }
+      },
+      {
+        "query": "保存并停止录像",
+        "expected_intent_id": "2003",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Mission_Save",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Mission_Save",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Start_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "录像"
+              ]
+            },
+            {
+              "function": "Camera_Stop_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "停止录像"
+              ]
+            },
+            {
+              "function": "Mission_Save",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "保存"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "clarification_required",
+          "confidence": "low",
+          "clarification": {
+            "question": "你是要保存任务/航线，还是保存当前图像？",
+            "options": [
+              "保存任务/航线",
+              "保存当前图像"
+            ],
+            "reason": "保存目标不明确。"
+          },
+          "structured": {
+            "status": "clarification_required",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Camera_Start_Record",
+              "Camera_Stop_Record",
+              "Mission_Save",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Start_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "录像"
+                ]
+              },
+              {
+                "function": "Camera_Stop_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "停止录像"
+                ]
+              },
+              {
+                "function": "Mission_Save",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "保存"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": {
+              "question": "你是要保存任务/航线，还是保存当前图像？",
+              "options": [
+                "保存任务/航线",
+                "保存当前图像"
+              ],
+              "reason": "保存目标不明确。"
+            },
+            "debug": {
+              "local_candidates": [
+                "Camera_Start_Record",
+                "Camera_Stop_Record",
+                "Mission_Save",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Start_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "录像"
+                  ]
+                },
+                {
+                  "function": "Camera_Stop_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "停止录像"
+                  ]
+                },
+                {
+                  "function": "Mission_Save",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "保存"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0008318424224853516
+            }
+          },
+          "cost": 0.0008318424224853516
+        }
+      },
+      {
+        "query": "停止当前视频录制",
+        "expected_intent_id": "2003",
+        "predicted_intent_id": "2002",
+        "function": "Camera_Start_Record",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Camera_Start_Record",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Start_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "录制"
+              ]
+            },
+            {
+              "function": "Camera_Stop_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "停止当前视频录制"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Camera_Start_Record",
+            "intent_id": "2002",
+            "display_name": "开始录像",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Camera_Start_Record",
+              "Camera_Stop_Record",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Start_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "录制"
+                ]
+              },
+              {
+                "function": "Camera_Stop_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "停止当前视频录制"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Camera_Start_Record",
+                "Camera_Stop_Record",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Start_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "录制"
+                  ]
+                },
+                {
+                  "function": "Camera_Stop_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "停止当前视频录制"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0020742416381835938
+            }
+          },
+          "cost": 0.0020742416381835938
+        }
+      },
+      {
+        "query": "退出录像模式",
+        "expected_intent_id": "2003",
+        "predicted_intent_id": "2002",
+        "function": "Camera_Start_Record",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Camera_Start_Record",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Start_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "录像"
+              ]
+            },
+            {
+              "function": "Camera_Stop_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "退出录像模式"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Camera_Start_Record",
+            "intent_id": "2002",
+            "display_name": "开始录像",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Camera_Start_Record",
+              "Camera_Stop_Record",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Start_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "录像"
+                ]
+              },
+              {
+                "function": "Camera_Stop_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "退出录像模式"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Camera_Start_Record",
+                "Camera_Stop_Record",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Start_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "录像"
+                  ]
+                },
+                {
+                  "function": "Camera_Stop_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "退出录像模式"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0019288063049316406
+            }
+          },
+          "cost": 0.0019288063049316406
+        }
+      },
+      {
+        "query": "让载荷停止录制",
+        "expected_intent_id": "2003",
+        "predicted_intent_id": "2002",
+        "function": "Camera_Start_Record",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Camera_Start_Record",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Start_Record",
+            "Camera_Stop_Record",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Start_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "录制"
+              ]
+            },
+            {
+              "function": "Camera_Stop_Record",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "停止录制"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Camera_Start_Record",
+            "intent_id": "2002",
+            "display_name": "开始录像",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Camera_Start_Record",
+              "Camera_Stop_Record",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Start_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "录制"
+                ]
+              },
+              {
+                "function": "Camera_Stop_Record",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "停止录制"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Camera_Start_Record",
+                "Camera_Stop_Record",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Start_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "录制"
+                  ]
+                },
+                {
+                  "function": "Camera_Stop_Record",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "停止录制"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017964839935302734
+            }
+          },
+          "cost": 0.0017964839935302734
+        }
+      },
+      {
+        "query": "云台向下90度",
+        "expected_intent_id": "2004",
+        "predicted_intent_id": "2004",
+        "function": "Gimbal_Control",
+        "expected_slots": {
+          "pitch": "-90度"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Gimbal_Control",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Gimbal_Control",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Gimbal_Control",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Gimbal_Control",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "云台"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Gimbal_Control",
+            "intent_id": "2004",
+            "display_name": "云台控制",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Gimbal_Control",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Gimbal_Control",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "云台"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Gimbal_Control",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Gimbal_Control",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "云台"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0016033649444580078
+            }
+          },
+          "cost": 0.0016033649444580078
+        }
+      },
+      {
+        "query": "云台俯仰到-45度",
+        "expected_intent_id": "2004",
+        "predicted_intent_id": "2004",
+        "function": "Gimbal_Control",
+        "expected_slots": {
+          "pitch": "-45度"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Gimbal_Control",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Gimbal_Control",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Gimbal_Control",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Gimbal_Control",
+              "score": 2.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "云台",
+                "俯仰"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Gimbal_Control",
+            "intent_id": "2004",
+            "display_name": "云台控制",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Gimbal_Control",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Gimbal_Control",
+                "score": 2.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "云台",
+                  "俯仰"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Gimbal_Control",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Gimbal_Control",
+                  "score": 2.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "云台",
+                    "俯仰"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0018537044525146484
+            }
+          },
+          "cost": 0.0018537044525146484
+        }
+      },
+      {
+        "query": "云台向左转",
+        "expected_intent_id": "2004",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Drone_Move",
+            "Drone_Turn",
+            "Gimbal_Control",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Move",
+            "Drone_Turn",
+            "Gimbal_Control",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Move",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "向左"
+              ]
+            },
+            {
+              "function": "Drone_Turn",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "左转"
+              ]
+            },
+            {
+              "function": "Gimbal_Control",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "云台"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "clarification_required",
+          "confidence": "low",
+          "clarification": {
+            "question": "这条指令可能对应多个无人机动作，请补充具体对象或动作。",
+            "options": [
+              "Drone_Move",
+              "Drone_Turn",
+              "Gimbal_Control"
+            ],
+            "reason": "候选意图过多且缺少明确动作边界。"
+          },
+          "structured": {
+            "status": "clarification_required",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Drone_Move",
+              "Drone_Turn",
+              "Gimbal_Control",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Move",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "向左"
+                ]
+              },
+              {
+                "function": "Drone_Turn",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "左转"
+                ]
+              },
+              {
+                "function": "Gimbal_Control",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "云台"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": {
+              "question": "这条指令可能对应多个无人机动作，请补充具体对象或动作。",
+              "options": [
+                "Drone_Move",
+                "Drone_Turn",
+                "Gimbal_Control"
+              ],
+              "reason": "候选意图过多且缺少明确动作边界。"
+            },
+            "debug": {
+              "local_candidates": [
+                "Drone_Move",
+                "Drone_Turn",
+                "Gimbal_Control",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Move",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "向左"
+                  ]
+                },
+                {
+                  "function": "Drone_Turn",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "左转"
+                  ]
+                },
+                {
+                  "function": "Gimbal_Control",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "云台"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.00090789794921875
+            }
+          },
+          "cost": 0.00090789794921875
+        }
+      },
+      {
+        "query": "云台偏航30度",
+        "expected_intent_id": "2004",
+        "predicted_intent_id": "2004",
+        "function": "Gimbal_Control",
+        "expected_slots": {
+          "yaw": "30度"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Gimbal_Control",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Gimbal_Control",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Gimbal_Control",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Gimbal_Control",
+              "score": 2.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "云台",
+                "偏航"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Gimbal_Control",
+            "intent_id": "2004",
+            "display_name": "云台控制",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Gimbal_Control",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Gimbal_Control",
+                "score": 2.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "云台",
+                  "偏航"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Gimbal_Control",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Gimbal_Control",
+                  "score": 2.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "云台",
+                    "偏航"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0018720626831054688
+            }
+          },
+          "cost": 0.0018720626831054688
+        }
+      },
+      {
+        "query": "云台横滚归零",
+        "expected_intent_id": "2004",
+        "predicted_intent_id": "2004",
+        "function": "Gimbal_Control",
+        "expected_slots": {
+          "roll": "0度"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Gimbal_Control",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Gimbal_Control",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Gimbal_Control",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Gimbal_Control",
+              "score": 2.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "云台",
+                "横滚"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Gimbal_Control",
+            "intent_id": "2004",
+            "display_name": "云台控制",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Gimbal_Control",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Gimbal_Control",
+                "score": 2.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "云台",
+                  "横滚"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Gimbal_Control",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Gimbal_Control",
+                  "score": 2.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "云台",
+                    "横滚"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.002053976058959961
+            }
+          },
+          "cost": 0.002053976058959961
+        }
+      },
+      {
+        "query": "相机变焦2倍",
+        "expected_intent_id": "2005",
+        "predicted_intent_id": "2005",
+        "function": "Camera_Zoom",
+        "expected_slots": {
+          "zoom_level": "2倍"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Zoom",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Camera_Zoom",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Zoom",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Zoom",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "变焦"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Camera_Zoom",
+            "intent_id": "2005",
+            "display_name": "相机变焦",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Camera_Zoom",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Zoom",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "变焦"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Camera_Zoom",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Zoom",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "变焦"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017943382263183594
+            }
+          },
+          "cost": 0.0017943382263183594
+        }
+      },
+      {
+        "query": "镜头拉近到3倍",
+        "expected_intent_id": "2005",
+        "predicted_intent_id": "2005",
+        "function": "Camera_Zoom",
+        "expected_slots": {
+          "zoom_level": "3倍"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Zoom",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Camera_Zoom",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Zoom",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Zoom",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "拉近"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Camera_Zoom",
+            "intent_id": "2005",
+            "display_name": "相机变焦",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Camera_Zoom",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Zoom",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "拉近"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Camera_Zoom",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Zoom",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "拉近"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0022177696228027344
+            }
+          },
+          "cost": 0.0022177696228027344
+        }
+      },
+      {
+        "query": "调整相机焦距",
+        "expected_intent_id": "2005",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Unknown"
+          ],
+          "local_scores": [],
+          "local_recall_confidence": "none",
+          "remote_candidates": [],
+          "status": "unknown",
+          "confidence": "none",
+          "clarification": null,
+          "structured": {
+            "status": "unknown",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "none",
+            "candidates": [
+              "Unknown"
+            ],
+            "recall_candidates": [],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Unknown"
+              ],
+              "local_scores": [],
+              "local_recall_confidence": "none",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0010335445404052734
+            }
+          },
+          "cost": 0.0010335445404052734
+        }
+      },
+      {
+        "query": "规划高度100米的测绘航线",
+        "expected_intent_id": "3001",
+        "predicted_intent_id": "3001",
+        "function": "Mission_Set_Route",
+        "expected_slots": {
+          "altitude": "100米",
+          "mission_type": "测绘"
+        },
+        "predicted_slots": {
+          "altitude": "100米"
+        },
+        "debug": {
+          "candidates": [
+            "Mission_Set_Route",
+            "Query_Altitude_Distance",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Mission_Set_Route",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Mission_Set_Route",
+            "Query_Altitude_Distance",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Mission_Set_Route",
+              "score": 2.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "规划",
+                "航线"
+              ]
+            },
+            {
+              "function": "Query_Altitude_Distance",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "高度"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Mission_Set_Route",
+            "intent_id": "3001",
+            "display_name": "设置航线",
+            "slots": {
+              "altitude": "100米"
+            },
+            "confidence": "high",
+            "candidates": [
+              "Mission_Set_Route",
+              "Query_Altitude_Distance",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Mission_Set_Route",
+                "score": 2.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "规划",
+                  "航线"
+                ]
+              },
+              {
+                "function": "Query_Altitude_Distance",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "高度"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Mission_Set_Route",
+                "Query_Altitude_Distance",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Mission_Set_Route",
+                  "score": 2.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "规划",
+                    "航线"
+                  ]
+                },
+                {
+                  "function": "Query_Altitude_Distance",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "高度"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.001990795135498047
+            }
+          },
+          "cost": 0.001990795135498047
+        }
+      },
+      {
+        "query": "给B区设置航线",
+        "expected_intent_id": "3001",
+        "predicted_intent_id": "3001",
+        "function": "Mission_Set_Route",
+        "expected_slots": {
+          "site": "B区"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Mission_Set_Route",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Mission_Set_Route",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Mission_Set_Route",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Mission_Set_Route",
+              "score": 2.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "设置航线",
+                "航线"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Mission_Set_Route",
+            "intent_id": "3001",
+            "display_name": "设置航线",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Mission_Set_Route",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Mission_Set_Route",
+                "score": 2.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "设置航线",
+                  "航线"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Mission_Set_Route",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Mission_Set_Route",
+                  "score": 2.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "设置航线",
+                    "航线"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0024073123931884766
+            }
+          },
+          "cost": 0.0024073123931884766
+        }
+      },
+      {
+        "query": "创建带拍照动作的巡检任务",
+        "expected_intent_id": "3001",
+        "predicted_intent_id": "2001",
+        "function": "Camera_Take_Photo",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Camera_Take_Photo",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Camera_Take_Photo",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Camera_Take_Photo",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Camera_Take_Photo",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "拍照"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Camera_Take_Photo",
+            "intent_id": "2001",
+            "display_name": "拍照",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Camera_Take_Photo",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Camera_Take_Photo",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "拍照"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Camera_Take_Photo",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Camera_Take_Photo",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "拍照"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.001985788345336914
+            }
+          },
+          "cost": 0.001985788345336914
+        }
+      },
+      {
+        "query": "规划园区巡逻路线",
+        "expected_intent_id": "3001",
+        "predicted_intent_id": "3001",
+        "function": "Mission_Set_Route",
+        "expected_slots": {
+          "mission_type": "巡逻"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Mission_Set_Route",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Mission_Set_Route",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Mission_Set_Route",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Mission_Set_Route",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "规划"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Mission_Set_Route",
+            "intent_id": "3001",
+            "display_name": "设置航线",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Mission_Set_Route",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Mission_Set_Route",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "规划"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Mission_Set_Route",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Mission_Set_Route",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "规划"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0018062591552734375
+            }
+          },
+          "cost": 0.0018062591552734375
+        }
+      },
+      {
+        "query": "开始任务mission_001",
+        "expected_intent_id": "3002",
+        "predicted_intent_id": "3002",
+        "function": "Mission_Start_Cruise",
+        "expected_slots": {
+          "mission_id": "mission_001"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Mission_Start_Cruise",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Mission_Start_Cruise",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Mission_Start_Cruise",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Mission_Start_Cruise",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "开始任务"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Mission_Start_Cruise",
+            "intent_id": "3002",
+            "display_name": "开始巡航",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Mission_Start_Cruise",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Mission_Start_Cruise",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "开始任务"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Mission_Start_Cruise",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Mission_Start_Cruise",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "开始任务"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017435550689697266
+            }
+          },
+          "cost": 0.0017435550689697266
+        }
+      },
+      {
+        "query": "开始执行航线",
+        "expected_intent_id": "3002",
+        "predicted_intent_id": "3001",
+        "function": "Mission_Set_Route",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Mission_Set_Route",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Mission_Set_Route",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Mission_Set_Route",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Mission_Set_Route",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "航线"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Mission_Set_Route",
+            "intent_id": "3001",
+            "display_name": "设置航线",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Mission_Set_Route",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Mission_Set_Route",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "航线"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Mission_Set_Route",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Mission_Set_Route",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "航线"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.001984834671020508
+            }
+          },
+          "cost": 0.001984834671020508
+        }
+      },
+      {
+        "query": "执行当前mission",
+        "expected_intent_id": "3002",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Unknown"
+          ],
+          "local_scores": [],
+          "local_recall_confidence": "none",
+          "remote_candidates": [],
+          "status": "unknown",
+          "confidence": "none",
+          "clarification": null,
+          "structured": {
+            "status": "unknown",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "none",
+            "candidates": [
+              "Unknown"
+            ],
+            "recall_candidates": [],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Unknown"
+              ],
+              "local_scores": [],
+              "local_recall_confidence": "none",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.000978708267211914
+            }
+          },
+          "cost": 0.000978708267211914
+        }
+      },
+      {
+        "query": "把这个航线保存下来",
+        "expected_intent_id": "3003",
+        "predicted_intent_id": "3001",
+        "function": "Mission_Set_Route",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Mission_Set_Route",
+            "Mission_Save",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Mission_Set_Route",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Mission_Set_Route",
+            "Mission_Save",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Mission_Set_Route",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "航线"
+              ]
+            },
+            {
+              "function": "Mission_Save",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "保存"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Mission_Set_Route",
+            "intent_id": "3001",
+            "display_name": "设置航线",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Mission_Set_Route",
+              "Mission_Save",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Mission_Set_Route",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "航线"
+                ]
+              },
+              {
+                "function": "Mission_Save",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "保存"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Mission_Set_Route",
+                "Mission_Save",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Mission_Set_Route",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "航线"
+                  ]
+                },
+                {
+                  "function": "Mission_Save",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "保存"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0019345283508300781
+            }
+          },
+          "cost": 0.0019345283508300781
+        }
+      },
+      {
+        "query": "保存为草稿",
+        "expected_intent_id": "3003",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Mission_Save",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Mission_Save",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Mission_Save",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "保存"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "clarification_required",
+          "confidence": "low",
+          "clarification": {
+            "question": "你是要保存任务/航线，还是保存当前图像？",
+            "options": [
+              "保存任务/航线",
+              "保存当前图像"
+            ],
+            "reason": "保存目标不明确。"
+          },
+          "structured": {
+            "status": "clarification_required",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Mission_Save",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Mission_Save",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "保存"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": {
+              "question": "你是要保存任务/航线，还是保存当前图像？",
+              "options": [
+                "保存任务/航线",
+                "保存当前图像"
+              ],
+              "reason": "保存目标不明确。"
+            },
+            "debug": {
+              "local_candidates": [
+                "Mission_Save",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Mission_Save",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "保存"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0009493827819824219
+            }
+          },
+          "cost": 0.0009493827819824219
+        }
+      },
+      {
+        "query": "保存当前mission",
+        "expected_intent_id": "3003",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Mission_Save",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Mission_Save",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Mission_Save",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "保存"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "clarification_required",
+          "confidence": "low",
+          "clarification": {
+            "question": "你是要保存任务/航线，还是保存当前图像？",
+            "options": [
+              "保存任务/航线",
+              "保存当前图像"
+            ],
+            "reason": "保存目标不明确。"
+          },
+          "structured": {
+            "status": "clarification_required",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Mission_Save",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Mission_Save",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "保存"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": {
+              "question": "你是要保存任务/航线，还是保存当前图像？",
+              "options": [
+                "保存任务/航线",
+                "保存当前图像"
+              ],
+              "reason": "保存目标不明确。"
+            },
+            "debug": {
+              "local_candidates": [
+                "Mission_Save",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Mission_Save",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "保存"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0010099411010742188
+            }
+          },
+          "cost": 0.0010099411010742188
+        }
+      },
+      {
+        "query": "把任务写入计划",
+        "expected_intent_id": "3003",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Unknown"
+          ],
+          "local_scores": [],
+          "local_recall_confidence": "none",
+          "remote_candidates": [],
+          "status": "unknown",
+          "confidence": "none",
+          "clarification": null,
+          "structured": {
+            "status": "unknown",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "none",
+            "candidates": [
+              "Unknown"
+            ],
+            "recall_candidates": [],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Unknown"
+              ],
+              "local_scores": [],
+              "local_recall_confidence": "none",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0009732246398925781
+            }
+          },
+          "cost": 0.0009732246398925781
+        }
+      },
+      {
+        "query": "保存QGC计划草案",
+        "expected_intent_id": "3003",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Mission_Set_Route",
+            "Mission_Save",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Mission_Set_Route",
+            "Mission_Save",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Mission_Set_Route",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "QGC计划"
+              ]
+            },
+            {
+              "function": "Mission_Save",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "保存"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "clarification_required",
+          "confidence": "low",
+          "clarification": {
+            "question": "你是要保存任务/航线，还是保存当前图像？",
+            "options": [
+              "保存任务/航线",
+              "保存当前图像"
+            ],
+            "reason": "保存目标不明确。"
+          },
+          "structured": {
+            "status": "clarification_required",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Mission_Set_Route",
+              "Mission_Save",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Mission_Set_Route",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "QGC计划"
+                ]
+              },
+              {
+                "function": "Mission_Save",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "保存"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": {
+              "question": "你是要保存任务/航线，还是保存当前图像？",
+              "options": [
+                "保存任务/航线",
+                "保存当前图像"
+              ],
+              "reason": "保存目标不明确。"
+            },
+            "debug": {
+              "local_candidates": [
+                "Mission_Set_Route",
+                "Mission_Save",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Mission_Set_Route",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "QGC计划"
+                  ]
+                },
+                {
+                  "function": "Mission_Save",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "保存"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0009908676147460938
+            }
+          },
+          "cost": 0.0009908676147460938
+        }
+      },
+      {
+        "query": "信号质量下降了吗",
+        "expected_intent_id": "4002",
+        "predicted_intent_id": "1005",
+        "function": "Drone_Descend",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Drone_Descend",
+            "Query_Signal",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Drone_Descend",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Descend",
+            "Query_Signal",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Descend",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "下降"
+              ]
+            },
+            {
+              "function": "Query_Signal",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "信号"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Drone_Descend",
+            "intent_id": "1005",
+            "display_name": "下降",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Drone_Descend",
+              "Query_Signal",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Descend",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "下降"
+                ]
+              },
+              {
+                "function": "Query_Signal",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "信号"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Drone_Descend",
+                "Query_Signal",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Descend",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "下降"
+                  ]
+                },
+                {
+                  "function": "Query_Signal",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "信号"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0018055438995361328
+            }
+          },
+          "cost": 0.0018055438995361328
+        }
+      },
+      {
+        "query": "当前连接状态如何",
+        "expected_intent_id": "4002",
+        "predicted_intent_id": "4005",
+        "function": "Query_Flight_Status",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Query_Flight_Status",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Query_Flight_Status",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Query_Flight_Status",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Query_Flight_Status",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "状态"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Query_Flight_Status",
+            "intent_id": "4005",
+            "display_name": "查询飞行状态",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Query_Flight_Status",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Query_Flight_Status",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "状态"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Query_Flight_Status",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Query_Flight_Status",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "状态"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017099380493164062
+            }
+          },
+          "cost": 0.0017099380493164062
+        }
+      },
+      {
+        "query": "卫星信号强吗",
+        "expected_intent_id": "4003",
+        "predicted_intent_id": "4002",
+        "function": "Query_Signal",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Query_Signal",
+            "Query_GPS",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Query_Signal",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Query_Signal",
+            "Query_GPS",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Query_Signal",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "信号"
+              ]
+            },
+            {
+              "function": "Query_GPS",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "卫星"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Query_Signal",
+            "intent_id": "4002",
+            "display_name": "查询信号",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Query_Signal",
+              "Query_GPS",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Query_Signal",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "信号"
+                ]
+              },
+              {
+                "function": "Query_GPS",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "卫星"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Query_Signal",
+                "Query_GPS",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Query_Signal",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "信号"
+                  ]
+                },
+                {
+                  "function": "Query_GPS",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "卫星"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017135143280029297
+            }
+          },
+          "cost": 0.0017135143280029297
+        }
+      },
+      {
+        "query": "距离返航点多远",
+        "expected_intent_id": "4004",
+        "predicted_intent_id": "1008",
+        "function": "Drone_Return_Home",
+        "expected_slots": {},
+        "predicted_slots": {
+          "reason": "距离"
+        },
+        "debug": {
+          "candidates": [
+            "Drone_Return_Home",
+            "Query_Altitude_Distance",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Drone_Return_Home",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Drone_Return_Home",
+            "Query_Altitude_Distance",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Drone_Return_Home",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "返航"
+              ]
+            },
+            {
+              "function": "Query_Altitude_Distance",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "距离"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Drone_Return_Home",
+            "intent_id": "1008",
+            "display_name": "返航",
+            "slots": {
+              "reason": "距离"
+            },
+            "confidence": "low",
+            "candidates": [
+              "Drone_Return_Home",
+              "Query_Altitude_Distance",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Drone_Return_Home",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "返航"
+                ]
+              },
+              {
+                "function": "Query_Altitude_Distance",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "距离"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Drone_Return_Home",
+                "Query_Altitude_Distance",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Drone_Return_Home",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "返航"
+                  ]
+                },
+                {
+                  "function": "Query_Altitude_Distance",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "距离"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0016674995422363281
+            }
+          },
+          "cost": 0.0016674995422363281
+        }
+      },
+      {
+        "query": "离home点还有多远",
+        "expected_intent_id": "4004",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Unknown"
+          ],
+          "local_scores": [],
+          "local_recall_confidence": "none",
+          "remote_candidates": [],
+          "status": "unknown",
+          "confidence": "none",
+          "clarification": null,
+          "structured": {
+            "status": "unknown",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "none",
+            "candidates": [
+              "Unknown"
+            ],
+            "recall_candidates": [],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Unknown"
+              ],
+              "local_scores": [],
+              "local_recall_confidence": "none",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0008392333984375
+            }
+          },
+          "cost": 0.0008392333984375
+        }
+      },
+      {
+        "query": "无人机是否在线",
+        "expected_intent_id": "4005",
+        "predicted_intent_id": "9999",
+        "function": "Unknown",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Unknown",
+          "llm_error": null,
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Unknown"
+          ],
+          "local_scores": [],
+          "local_recall_confidence": "none",
+          "remote_candidates": [],
+          "status": "unknown",
+          "confidence": "none",
+          "clarification": null,
+          "structured": {
+            "status": "unknown",
+            "function": "Unknown",
+            "intent_id": "9999",
+            "display_name": "未知",
+            "slots": {},
+            "confidence": "none",
+            "candidates": [
+              "Unknown"
+            ],
+            "recall_candidates": [],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Unknown"
+              ],
+              "local_scores": [],
+              "local_recall_confidence": "none",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "cost": 0.0008993148803710938
+            }
+          },
+          "cost": 0.0008993148803710938
+        }
+      },
+      {
+        "query": "检查避障状态",
+        "expected_intent_id": "5002",
+        "predicted_intent_id": "4005",
+        "function": "Query_Flight_Status",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Query_Flight_Status",
+            "Safety_Obstacle_Avoidance",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Query_Flight_Status",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Query_Flight_Status",
+            "Safety_Obstacle_Avoidance",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Query_Flight_Status",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "状态"
+              ]
+            },
+            {
+              "function": "Safety_Obstacle_Avoidance",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "避障"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Query_Flight_Status",
+            "intent_id": "4005",
+            "display_name": "查询飞行状态",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Query_Flight_Status",
+              "Safety_Obstacle_Avoidance",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Query_Flight_Status",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "状态"
+                ]
+              },
+              {
+                "function": "Safety_Obstacle_Avoidance",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "避障"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Query_Flight_Status",
+                "Safety_Obstacle_Avoidance",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Query_Flight_Status",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "状态"
+                  ]
+                },
+                {
+                  "function": "Safety_Obstacle_Avoidance",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "避障"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017044544219970703
+            }
+          },
+          "cost": 0.0017044544219970703
+        }
+      },
+      {
+        "query": "检查今天北京天气是否适飞",
+        "expected_intent_id": "6001",
+        "predicted_intent_id": "6001",
+        "function": "Environment_Query_Weather",
+        "expected_slots": {
+          "location": "北京"
+        },
+        "predicted_slots": {
+          "time": "今天"
+        },
+        "debug": {
+          "candidates": [
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Environment_Query_Weather",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Environment_Query_Weather",
+              "score": 2.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "天气",
+                "适飞"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Environment_Query_Weather",
+            "intent_id": "6001",
+            "display_name": "查询天气",
+            "slots": {
+              "time": "今天"
+            },
+            "confidence": "high",
+            "candidates": [
+              "Environment_Query_Weather",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Environment_Query_Weather",
+                "score": 2.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "天气",
+                  "适飞"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Environment_Query_Weather",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Environment_Query_Weather",
+                  "score": 2.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "天气",
+                    "适飞"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017092227935791016
+            }
+          },
+          "cost": 0.0017092227935791016
+        }
+      },
+      {
+        "query": "A区天气适合飞吗",
+        "expected_intent_id": "6001",
+        "predicted_intent_id": "6001",
+        "function": "Environment_Query_Weather",
+        "expected_slots": {
+          "location": "A区"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Environment_Query_Weather",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Environment_Query_Weather",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "天气"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Environment_Query_Weather",
+            "intent_id": "6001",
+            "display_name": "查询天气",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Environment_Query_Weather",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Environment_Query_Weather",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "天气"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Environment_Query_Weather",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Environment_Query_Weather",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "天气"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.00220489501953125
+            }
+          },
+          "cost": 0.00220489501953125
+        }
+      },
+      {
+        "query": "查询明天上午天气",
+        "expected_intent_id": "6001",
+        "predicted_intent_id": "6001",
+        "function": "Environment_Query_Weather",
+        "expected_slots": {
+          "time": "明天上午"
+        },
+        "predicted_slots": {
+          "time": "明天"
+        },
+        "debug": {
+          "candidates": [
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Environment_Query_Weather",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Environment_Query_Weather",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "天气"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Environment_Query_Weather",
+            "intent_id": "6001",
+            "display_name": "查询天气",
+            "slots": {
+              "time": "明天"
+            },
+            "confidence": "high",
+            "candidates": [
+              "Environment_Query_Weather",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Environment_Query_Weather",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "天气"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Environment_Query_Weather",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Environment_Query_Weather",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "天气"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0018093585968017578
+            }
+          },
+          "cost": 0.0018093585968017578
+        }
+      },
+      {
+        "query": "A区是否在禁飞区",
+        "expected_intent_id": "6002",
+        "predicted_intent_id": "6002",
+        "function": "Environment_Check_NoFlyZone",
+        "expected_slots": {
+          "location": "A区"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Environment_Check_NoFlyZone",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Environment_Check_NoFlyZone",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Environment_Check_NoFlyZone",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Environment_Check_NoFlyZone",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "禁飞区"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Environment_Check_NoFlyZone",
+            "intent_id": "6002",
+            "display_name": "检查禁飞区",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Environment_Check_NoFlyZone",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Environment_Check_NoFlyZone",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "禁飞区"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Environment_Check_NoFlyZone",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Environment_Check_NoFlyZone",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "禁飞区"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0020904541015625
+            }
+          },
+          "cost": 0.0020904541015625
+        }
+      },
+      {
+        "query": "查询北京空域限制",
+        "expected_intent_id": "6002",
+        "predicted_intent_id": "6002",
+        "function": "Environment_Check_NoFlyZone",
+        "expected_slots": {
+          "location": "北京"
+        },
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Environment_Check_NoFlyZone",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Environment_Check_NoFlyZone",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Environment_Check_NoFlyZone",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Environment_Check_NoFlyZone",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "空域"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Environment_Check_NoFlyZone",
+            "intent_id": "6002",
+            "display_name": "检查禁飞区",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Environment_Check_NoFlyZone",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Environment_Check_NoFlyZone",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "空域"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Environment_Check_NoFlyZone",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Environment_Check_NoFlyZone",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "空域"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.002183198928833008
+            }
+          },
+          "cost": 0.002183198928833008
+        }
+      },
+      {
+        "query": "这个区域能飞吗",
+        "expected_intent_id": "6002",
+        "predicted_intent_id": "6001",
+        "function": "Environment_Query_Weather",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Environment_Query_Weather",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Environment_Query_Weather",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "能飞吗"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Environment_Query_Weather",
+            "intent_id": "6001",
+            "display_name": "查询天气",
+            "slots": {},
+            "confidence": "high",
+            "candidates": [
+              "Environment_Query_Weather",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Environment_Query_Weather",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "能飞吗"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Environment_Query_Weather",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Environment_Query_Weather",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "能飞吗"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0019648075103759766
+            }
+          },
+          "cost": 0.0019648075103759766
+        }
+      },
+      {
+        "query": "验证航线是否进入禁飞区",
+        "expected_intent_id": "6002",
+        "predicted_intent_id": "3001",
+        "function": "Mission_Set_Route",
+        "expected_slots": {},
+        "predicted_slots": {},
+        "debug": {
+          "candidates": [
+            "Mission_Set_Route",
+            "Environment_Check_NoFlyZone",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Mission_Set_Route",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Mission_Set_Route",
+            "Environment_Check_NoFlyZone",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Mission_Set_Route",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "航线"
+              ]
+            },
+            {
+              "function": "Environment_Check_NoFlyZone",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "禁飞区"
+              ]
+            }
+          ],
+          "local_recall_confidence": "low",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "low",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Mission_Set_Route",
+            "intent_id": "3001",
+            "display_name": "设置航线",
+            "slots": {},
+            "confidence": "low",
+            "candidates": [
+              "Mission_Set_Route",
+              "Environment_Check_NoFlyZone",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Mission_Set_Route",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "航线"
+                ]
+              },
+              {
+                "function": "Environment_Check_NoFlyZone",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "禁飞区"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Mission_Set_Route",
+                "Environment_Check_NoFlyZone",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Mission_Set_Route",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "航线"
+                  ]
+                },
+                {
+                  "function": "Environment_Check_NoFlyZone",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "禁飞区"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "low",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0019154548645019531
+            }
+          },
+          "cost": 0.0019154548645019531
+        }
+      },
+      {
+        "query": "今天天气不错随便聊聊",
+        "expected_intent_id": "9999",
+        "predicted_intent_id": "6001",
+        "function": "Environment_Query_Weather",
+        "expected_slots": {},
+        "predicted_slots": {
+          "time": "今天"
+        },
+        "debug": {
+          "candidates": [
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "tool_calls": null,
+          "function": "Environment_Query_Weather",
+          "llm_error": "disabled_by_env",
+          "llm_recall_enabled": false,
+          "llm_recall_candidates": [],
+          "llm_recall_error": "not_needed",
+          "local_candidates": [
+            "Environment_Query_Weather",
+            "Unknown"
+          ],
+          "local_scores": [
+            {
+              "function": "Environment_Query_Weather",
+              "score": 1.0,
+              "source": "local_keywords",
+              "matched_keywords": [
+                "天气"
+              ]
+            }
+          ],
+          "local_recall_confidence": "high",
+          "remote_candidates": [],
+          "status": "selected",
+          "confidence": "high",
+          "clarification": null,
+          "structured": {
+            "status": "selected",
+            "function": "Environment_Query_Weather",
+            "intent_id": "6001",
+            "display_name": "查询天气",
+            "slots": {
+              "time": "今天"
+            },
+            "confidence": "high",
+            "candidates": [
+              "Environment_Query_Weather",
+              "Unknown"
+            ],
+            "recall_candidates": [
+              {
+                "function": "Environment_Query_Weather",
+                "score": 1.0,
+                "source": "local_keywords",
+                "matched_keywords": [
+                  "天气"
+                ]
+              }
+            ],
+            "tool_calls": null,
+            "clarification": null,
+            "debug": {
+              "local_candidates": [
+                "Environment_Query_Weather",
+                "Unknown"
+              ],
+              "local_scores": [
+                {
+                  "function": "Environment_Query_Weather",
+                  "score": 1.0,
+                  "source": "local_keywords",
+                  "matched_keywords": [
+                    "天气"
+                  ]
+                }
+              ],
+              "local_recall_confidence": "high",
+              "llm_recall_requested": false,
+              "llm_recall_enabled": false,
+              "llm_recall_candidates": [],
+              "llm_recall_error": "not_needed",
+              "llm_recall_debug": {
+                "used": false,
+                "reason": "not_needed"
+              },
+              "remote_candidates": [],
+              "llm_error": "disabled_by_env",
+              "selection_used_llm": false,
+              "cost": 0.0017130374908447266
+            }
+          },
+          "cost": 0.0017130374908447266
+        }
+      }
+    ]
+  }
+}

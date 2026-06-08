@@ -1,0 +1,737 @@
+"""
+SkyOps detailed comment: Defines the central orchestrator for the MVP.
+
+English learning note:
+- AgentOrchestrator receives the user request and asks AgentRouter which specialist should handle it.
+- Specialist agents perform planning, monitoring, analysis, reporting, or dispatch work.
+- Direct drone commands are delegated to ActionRouter so LangGraph human-in-the-loop and safety approval cannot be bypassed.
+
+中文说明：这里是主编排 Agent。它先路由到专业 Agent，只有动作边界才进入 ActionRouter。
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import AsyncIterator
+from typing import Any
+
+from app.action_router import ActionRouter
+from app.agents.agent_router import AgentRouteDecision, agent_router
+from app.agents.data_analysis_agent import DataAnalysisAgent
+from app.agents.fleet_dispatch_agent import FleetDispatchAgent
+from app.agents.flight_monitor_copilot import FlightMonitorCopilot
+from app.agents.incident_response_agent import IncidentResponseAgent
+from app.agents.llm_rewrite import rewrite_with_llm
+from app.agents.llm_nlg import generate_final_response, stream_final_response
+from app.agents.mission_planning_agent import MissionPlanningAgent
+from app.agents.preflight_check_agent import PreflightCheckAgent
+from app.agents.report_agent import ReportAgent
+from app.conversation import conversation_memory_service
+from app.domain.models import AgentChatRequest, AgentChatResponse, ToolCallResult
+from app.evaluators import run_final_result_hooks, run_post_agent_hooks
+from app.intent import predict_intent
+from app.intent.legacy_nlu_adapter import format_nlu
+from app.llm_tools.agent_tool_manifest import get_agent_tool_manifest
+from app.llm_tools.skills import select_skill
+from app.mcp.gateway import mcp_gateway
+from app.orchestration.coordinator import OrchestrationCoordinator
+from app.orchestration.agent_protocol import AgentTaskEnvelope, AgentTaskResult, get_agent_card
+from app.orchestration.progress_events import arbitration_event, nlg_event, progress_event, route_event, task_graph_event
+from app.orchestration.prompt_chain import build_prompt_chain_trace
+from app.orchestration.subagent_runner import SubAgentRunner
+from app.orchestration.task_graph import TaskNode
+from app.orchestration.task_runner import TaskRunner
+
+
+class AgentOrchestrator:
+    """Coordinates specialist agents without allowing autonomous flight control."""
+
+    def __init__(self) -> None:
+        self.agent_router = agent_router
+        self.mission_planning = MissionPlanningAgent()
+        self.preflight = PreflightCheckAgent()
+        self.monitor = FlightMonitorCopilot()
+        self.incident = IncidentResponseAgent()
+        self.analysis = DataAnalysisAgent()
+        self.report = ReportAgent()
+        self.dispatch = FleetDispatchAgent()
+        self.coordinator = OrchestrationCoordinator(self.agent_router)
+        self.task_runner = TaskRunner()
+        self.subagent_runner = SubAgentRunner()
+
+    async def handle_chat(self, request: AgentChatRequest) -> AgentChatResponse:
+        """Route an operator request while maintaining hierarchical conversation memory."""
+
+        prepared = await self._prepare_chat(request)
+        timing_ms = prepared["timing_ms"]
+        route_decision = prepared["route_decision"]
+        orchestration_plan = prepared["orchestration_plan"]
+        result = prepared["result"]
+        conversation_id = prepared["conversation_id"]
+        total_start = prepared["total_start"]
+        rewritten_message = str(prepared["context"].get("rewritten_message", request.message))
+        rewrite_debug = prepared["context"].get("rewrite_debug") if isinstance(prepared["context"].get("rewrite_debug"), dict) else None
+
+        fallback_message = self._fallback_message(route_decision, result)
+        result["_result_validation"] = run_final_result_hooks(result)
+        stage_start = time.perf_counter()
+        response_message, nlg_debug = generate_final_response(
+            request.message,
+            {"orchestration": orchestration_plan.model_dump(), "route": route_decision.model_dump(), "agent_result": result},
+            fallback_message,
+        )
+        timing_ms["final_nlg"] = self._elapsed_ms(stage_start)
+
+        latest_memory, route_debug = self._finish_chat_turn(
+            conversation_id=conversation_id,
+            request=request,
+            route_decision=route_decision,
+            result=result,
+            response_message=response_message,
+            nlg_debug=nlg_debug,
+            timing_ms=timing_ms,
+            total_start=total_start,
+        )
+
+        prompt_chain = build_prompt_chain_trace(
+            original_message=request.message,
+            rewritten_message=rewritten_message,
+            orchestration_plan=orchestration_plan,
+            route_decision=route_decision,
+            result=result,
+            final_nlg_debug=nlg_debug,
+            rewrite_debug=rewrite_debug,
+        )
+
+        return AgentChatResponse(
+            conversation_id=conversation_id,
+            message=response_message,
+            structured_result={
+                "route": route_decision.model_dump(),
+                "orchestration": orchestration_plan.model_dump(),
+                "prompt_chain": prompt_chain,
+                "agent_result": result,
+                "memory": latest_memory.compact_context(),
+                "debug": route_debug,
+                "route_debug": route_debug,
+                **result,
+            },
+        )
+
+    async def stream_chat(self, request: AgentChatRequest) -> AsyncIterator[dict[str, Any]]:
+        """Yield structured progress events and streamed final NLG chunks."""
+
+        total_start = time.perf_counter()
+        stage_start = total_start
+        timing_ms: dict[str, float] = {}
+
+        conversation_id = conversation_memory_service.resolve_conversation_id(request.user_id, request.conversation_id or request.context.get("conversation_id"))
+        memory_context = conversation_memory_service.compact_context(conversation_id, request.user_id)
+        timing_ms["memory_load"] = self._elapsed_ms(stage_start)
+        yield progress_event("memory", "complete", "Conversation memory loaded.", {"conversation_id": conversation_id})
+
+        stage_start = time.perf_counter()
+        conversation_memory_service.append_turn(conversation_id, request.user_id, "user", request.message, {"source": "agent_chat"})
+        timing_ms["append_user_turn"] = self._elapsed_ms(stage_start)
+        yield progress_event("memory", "complete", "User turn saved.", {"conversation_id": conversation_id})
+
+        context = {
+            **request.context,
+            "original_message": request.message,
+            "message": request.message,
+            "user_id": request.user_id,
+            "conversation_id": conversation_id,
+            "memory": memory_context,
+        }
+        context = self._prepare_main_agent_context(context)
+        rewritten_message = str(context.get("rewritten_message", request.message))
+        rewrite_debug = context.get("rewrite_debug") if isinstance(context.get("rewrite_debug"), dict) else None
+        prompt_chain = build_prompt_chain_trace(
+            original_message=request.message,
+            rewritten_message=rewritten_message,
+            final_nlg_debug=None,
+            rewrite_debug=rewrite_debug,
+        )
+        yield progress_event("prompt_chain", "running", "Prompt chain started.", prompt_chain)
+
+        yield progress_event("arbitration", "running", "Running arbitration coordinator.")
+        stage_start = time.perf_counter()
+        orchestration_plan = self.coordinator.plan(request.message, context)
+        route_decision = orchestration_plan.route_decision
+        timing_ms["agent_route"] = self._elapsed_ms(stage_start)
+        context = self._attach_skill_context(context, route_decision.route)
+        prompt_chain = build_prompt_chain_trace(
+            original_message=request.message,
+            rewritten_message=rewritten_message,
+            orchestration_plan=orchestration_plan,
+            route_decision=route_decision,
+            final_nlg_debug=None,
+            rewrite_debug=rewrite_debug,
+        )
+        yield arbitration_event(orchestration_plan.arbitration.model_dump())
+        yield route_event(orchestration_plan.route.model_dump())
+        yield task_graph_event(orchestration_plan.task_graph.model_dump())
+        yield progress_event("prompt_chain", "running", "Prompt chain planned.", prompt_chain)
+
+        stage_start = time.perf_counter()
+        result: dict[str, Any] = {}
+        async for update in self.task_runner.stream(
+            orchestration_plan.task_graph,
+            lambda node, aggregate: self._run_task_node(node, route_decision, context, aggregate),
+        ):
+            if update.final_result is not None:
+                result = update.final_result
+            else:
+                yield update.event
+        timing_ms["routed_agent"] = self._elapsed_ms(stage_start)
+
+        fallback_message = self._fallback_message(route_decision, result)
+        tool_payload = {"orchestration": orchestration_plan.model_dump(), "route": route_decision.model_dump(), "agent_result": result}
+        prompt_chain = build_prompt_chain_trace(
+            original_message=request.message,
+            rewritten_message=rewritten_message,
+            orchestration_plan=orchestration_plan,
+            route_decision=route_decision,
+            result=result,
+            final_nlg_debug=None,
+            rewrite_debug=rewrite_debug,
+        )
+
+        yield {
+            "type": "meta",
+            "conversation_id": conversation_id,
+            "route": route_decision.model_dump(),
+            "orchestration": orchestration_plan.model_dump(),
+            "prompt_chain": prompt_chain,
+            "result": result,
+        }
+
+        yield nlg_event("running", {"stream": True})
+        stage_start = time.perf_counter()
+        response_message = ""
+        nlg_debug: dict[str, Any] = {"used": False, "reason": "stream_not_completed", "stream": True}
+        for event in stream_final_response(request.message, tool_payload, fallback_message):
+            event_type = event.get("type")
+            if event_type == "token":
+                response_message += str(event.get("content", ""))
+                yield event
+            elif event_type == "done":
+                response_message = str(event.get("message") or response_message or fallback_message)
+                nlg_debug = event.get("debug") if isinstance(event.get("debug"), dict) else nlg_debug
+        timing_ms["final_nlg"] = self._elapsed_ms(stage_start)
+        yield nlg_event("complete", nlg_debug)
+
+        latest_memory, route_debug = self._finish_chat_turn(
+            conversation_id=conversation_id,
+            request=request,
+            route_decision=route_decision,
+            result=result,
+            response_message=response_message or fallback_message,
+            nlg_debug=nlg_debug,
+            timing_ms=timing_ms,
+            total_start=total_start,
+        )
+        prompt_chain = build_prompt_chain_trace(
+            original_message=request.message,
+            rewritten_message=rewritten_message,
+            orchestration_plan=orchestration_plan,
+            route_decision=route_decision,
+            result=result,
+            final_nlg_debug=nlg_debug,
+            rewrite_debug=rewrite_debug,
+        )
+        yield {
+            "type": "done",
+            "conversation_id": conversation_id,
+            "message": response_message or fallback_message,
+            "structured_result": {
+                "route": route_decision.model_dump(),
+                "orchestration": orchestration_plan.model_dump(),
+                "prompt_chain": prompt_chain,
+                "agent_result": result,
+                "memory": latest_memory.compact_context(),
+                "debug": route_debug,
+                "route_debug": route_debug,
+                **result,
+            },
+        }
+    async def _prepare_chat(self, request: AgentChatRequest) -> dict[str, Any]:
+        total_start = time.perf_counter()
+        stage_start = total_start
+        timing_ms: dict[str, float] = {}
+
+        conversation_id = conversation_memory_service.resolve_conversation_id(request.user_id, request.conversation_id or request.context.get("conversation_id"))
+        memory_context = conversation_memory_service.compact_context(conversation_id, request.user_id)
+        timing_ms["memory_load"] = self._elapsed_ms(stage_start)
+
+        stage_start = time.perf_counter()
+        conversation_memory_service.append_turn(conversation_id, request.user_id, "user", request.message, {"source": "agent_chat"})
+        timing_ms["append_user_turn"] = self._elapsed_ms(stage_start)
+
+        context = {
+            **request.context,
+            "original_message": request.message,
+            "message": request.message,
+            "user_id": request.user_id,
+            "conversation_id": conversation_id,
+            "memory": memory_context,
+        }
+        context = self._prepare_main_agent_context(context)
+        rewrite_debug = context.get("rewrite_debug") if isinstance(context.get("rewrite_debug"), dict) else None
+        stage_start = time.perf_counter()
+        orchestration_plan = self.coordinator.plan(request.message, context)
+        route_decision = orchestration_plan.route_decision
+        timing_ms["agent_route"] = self._elapsed_ms(stage_start)
+        context = self._attach_skill_context(context, route_decision.route)
+
+        stage_start = time.perf_counter()
+        result = await self.task_runner.run(
+            orchestration_plan.task_graph,
+            lambda node, aggregate: self._run_task_node(node, route_decision, context, aggregate),
+        )
+        timing_ms["routed_agent"] = self._elapsed_ms(stage_start)
+        return {
+            "conversation_id": conversation_id,
+            "route_decision": route_decision,
+            "orchestration_plan": orchestration_plan,
+            "result": result,
+            "context": context,
+            "rewrite_debug": rewrite_debug,
+            "timing_ms": timing_ms,
+            "total_start": total_start,
+        }
+
+    def _finish_chat_turn(
+        self,
+        *,
+        conversation_id: str,
+        request: AgentChatRequest,
+        route_decision: AgentRouteDecision,
+        result: dict[str, Any],
+        response_message: str,
+        nlg_debug: dict[str, Any],
+        timing_ms: dict[str, float],
+        total_start: float,
+    ):
+        stage_start = time.perf_counter()
+        conversation_memory_service.update_working_memory(
+            conversation_id,
+            request.user_id,
+            active_route=route_decision.route,
+            active_intent=result.get("function") or result.get("intent"),
+            filled_slots=self._extract_memory_slots(result),
+            pending_action=result.get("tool") if isinstance(result.get("tool"), dict) else None,
+        )
+        timing_ms["update_working_memory"] = self._elapsed_ms(stage_start)
+
+        stage_start = time.perf_counter()
+        latest_memory = conversation_memory_service.append_turn(
+            conversation_id,
+            request.user_id,
+            "assistant",
+            response_message,
+            {"route": route_decision.model_dump(), "result_keys": list(result.keys())},
+        )
+        timing_ms["append_assistant_turn"] = self._elapsed_ms(stage_start)
+        timing_ms["total"] = self._elapsed_ms(total_start)
+
+        route_debug: dict[str, Any] = {
+            "routed_agent": route_decision.route,
+            "route_source": route_decision.source,
+            "route_confidence": route_decision.confidence,
+            "route_reason": route_decision.reason,
+            "rule_scores": route_decision.rule_scores,
+            "llm_route": route_decision.llm_route,
+            "llm_reason": route_decision.llm_reason,
+            "llm_cost_ms": round(route_decision.llm_cost * 1000, 2) if route_decision.llm_cost is not None else None,
+            "llm_error": route_decision.llm_error,
+            "arbitration_label": route_decision.arbitration_label,
+            "arbitration_source": route_decision.arbitration_source,
+            "arbitration_reason": route_decision.arbitration_reason,
+            "arbitration_cost_ms": round(route_decision.arbitration_cost * 1000, 2) if route_decision.arbitration_cost is not None else None,
+            "arbitration_error": route_decision.arbitration_error,
+            "timing_ms": timing_ms,
+            "final_nlg": nlg_debug,
+            "task_trace": result.get("_task_trace", []) if isinstance(result.get("_task_trace"), list) else [],
+        }
+        if isinstance(result.get("debug"), dict):
+            route_debug["nlu_debug"] = result["debug"]
+        return latest_memory, route_debug
+
+    async def _run_task_node(
+        self,
+        node: TaskNode,
+        route_decision: AgentRouteDecision,
+        context: dict[str, Any],
+        aggregate: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Execute one route-specific TaskGraph node through the internal agent protocol."""
+
+        node_context = {**context}
+        node_context["active_agent"] = node.agent
+        card = get_agent_card(node.agent)
+        node_context["agent_card"] = card.model_dump()
+        node_context["tool_manifest"] = card.tool_manifest
+        mission_plan = aggregate.get("mission_plan")
+        if isinstance(mission_plan, dict):
+            node_context.update(mission_plan)
+        for artifact_name in node.input_artifacts:
+            if artifact_name in aggregate:
+                node_context[artifact_name] = aggregate[artifact_name]
+
+        envelope = AgentTaskEnvelope(
+            task_id=node.id,
+            agent=node.agent,
+            instruction=str(context.get("message", "")),
+            context=node_context,
+            dependencies=node.depends_on,
+            expected_artifacts=node.output_artifacts,
+            card=card,
+        )
+        agent_result = await self._dispatch_agent_task(envelope, route_decision)
+        return {**agent_result.artifacts, "_agent_results": [agent_result.model_dump()]}
+
+    async def _dispatch_agent_task(self, envelope: AgentTaskEnvelope, route_decision: AgentRouteDecision) -> AgentTaskResult:
+        """Send one task envelope to a specialist agent and normalize artifacts."""
+
+        agent = envelope.agent
+        context = envelope.context
+        if self.subagent_runner.enabled() and context.get("use_llm_subagent", True) is not False:
+            llm_result = await self.subagent_runner.run(envelope)
+            meaningful_artifacts = [key for key in llm_result.artifacts if not key.startswith("_")]
+            if meaningful_artifacts:
+                self._attach_validation_trace(agent, llm_result.artifacts)
+                return llm_result
+
+        if agent == "mission_planning":
+            artifacts = {"mission_plan": await self.mission_planning.run(context)}
+        elif agent == "preflight_check":
+            artifacts = {"preflight_check": await self.preflight.run(context)}
+        elif agent == "fleet_dispatch":
+            artifacts = {"dispatch_plan": await self.dispatch.run(context)}
+        elif agent == "flight_monitor":
+            artifacts = {"monitoring": await self.monitor.run(context)}
+        elif agent == "incident_response":
+            enriched_context = {"event_type": self._infer_event_type(context.get("message", "")), **context}
+            artifacts = {"incident_response": await self.incident.run(enriched_context)}
+        elif agent == "data_analysis":
+            artifacts = {"analysis": await self.analysis.run({"flight_id": context.get("flight_id", "flight_001"), **context})}
+        elif agent == "report":
+            artifacts = {"report": await self.report.run({"flight_id": context.get("flight_id", "flight_001"), **context})}
+        elif agent == "direct_drone_command":
+            artifacts = await self._run_direct_drone_command(context)
+        else:
+            artifacts = self._run_general_chat(route_decision, context)
+
+        self._attach_validation_trace(agent, artifacts)
+        approval_ids = self._collect_approval_ids(artifacts)
+        blocked = self._contains_blocked_result(artifacts)
+        return AgentTaskResult(
+            task_id=envelope.task_id,
+            agent=agent,
+            status="blocked" if blocked else "completed",
+            artifacts=artifacts,
+            tool_calls=self._summarize_tool_calls(agent, artifacts),
+            approval_ids=approval_ids,
+            blocked=blocked,
+            message=artifacts.get("nlg") if isinstance(artifacts.get("nlg"), str) else None,
+        )
+    async def _run_routed_agent(self, route_decision: AgentRouteDecision, context: dict[str, Any]) -> dict[str, Any]:
+        """Execute the specialist selected by AgentRouter and normalize output."""
+
+        route = route_decision.route
+        if route == "mission_planning":
+            plan = await self.mission_planning.run(context)
+            self._attach_validation_trace("mission_planning", plan)
+            preflight = await self.preflight.run({**context, **plan})
+            dispatch = await self.dispatch.run({**context, **plan})
+            return {"mission_plan": plan, "preflight_check": preflight, "dispatch_plan": dispatch}
+
+        if route == "preflight_check":
+            preflight = await self.preflight.run(context)
+            self._attach_validation_trace("preflight_check", preflight)
+            return {"preflight_check": preflight}
+
+        if route == "flight_monitor":
+            monitoring = await self.monitor.run(context)
+            self._attach_validation_trace("flight_monitor", monitoring)
+            return {"monitoring": monitoring}
+
+        if route == "incident_response":
+            enriched_context = {"event_type": self._infer_event_type(context.get("message", "")), **context}
+            incident = await self.incident.run(enriched_context)
+            self._attach_validation_trace("incident_response", incident)
+            return {"incident_response": incident}
+
+        if route == "data_analysis":
+            analysis = await self.analysis.run({"flight_id": context.get("flight_id", "flight_001"), **context})
+            self._attach_validation_trace("data_analysis", analysis)
+            return {"analysis": analysis}
+
+        if route == "report":
+            report = await self.report.run({"flight_id": context.get("flight_id", "flight_001"), **context})
+            self._attach_validation_trace("report", report)
+            return {"report": report}
+
+        if route == "fleet_dispatch":
+            dispatch = await self.dispatch.run(context)
+            self._attach_validation_trace("fleet_dispatch", dispatch)
+            return {"dispatch_plan": dispatch}
+
+        if route == "direct_drone_command":
+            return await self._run_direct_drone_command(context)
+
+        return self._run_general_chat(route_decision, context)
+
+    def _attach_validation_trace(self, route: str, artifacts: dict[str, Any]) -> None:
+        checks = run_post_agent_hooks(route, artifacts)
+        if checks:
+            artifacts["_validation_trace"] = checks
+
+    def _run_general_chat(self, route_decision: AgentRouteDecision, context: dict[str, Any]) -> dict[str, Any]:
+        """Return a non-tool result for help, general chat, and unsupported input."""
+
+        message = str(context.get("message", ""))
+        label = route_decision.arbitration_label or "C"
+        if label == "B":
+            answer = (
+                "无人机操作通常先创建任务或选择航线，再做飞前检查，确认电量、GPS/RTK、载荷、天气和空域；"
+                "涉及起飞、降落、返航、急停等安全关键动作时，只能生成建议或审批请求，不能由 AI 直接执行。"
+            )
+        elif label == "D":
+            answer = "这条输入暂时无法形成有效请求。请补充要查询的无人机、任务、航线、遥测或报告信息。"
+        elif label == "C":
+            answer = "我主要负责 SkyOps 无人机运营相关问题，包括任务规划、飞前检查、飞行监控、异常处置、数据分析、报告生成和机队调度。"
+        else:
+            answer = "我可以帮助创建任务、飞前检查、飞行监控、异常处置、数据分析、报告生成和机队调度。"
+        return {
+            "answer": answer,
+            "question": message,
+            "arbitration_label": label,
+            "tool_scope": "none",
+            "tool_execution": "skipped_non_operational_arbitration" if label != "A" else "skipped_general_chat",
+        }
+
+    async def _run_direct_drone_command(self, context: dict[str, Any]) -> dict[str, Any]:
+        """Convert direct drone text into an ActionRouter call guarded by LangGraph."""
+
+        message = context.get("message", "")
+        tool_manifest = context.get("tool_manifest") if isinstance(context.get("tool_manifest"), dict) else get_agent_tool_manifest("direct_drone_command")
+        allowed_function_tools = tool_manifest.get("nlu_intent_tools") if isinstance(tool_manifest.get("nlu_intent_tools"), list) else None
+        if allowed_function_tools is None:
+            allowed_function_tools = tool_manifest.get("function_tools") if isinstance(tool_manifest.get("function_tools"), list) else None
+        prediction = predict_intent(message, trace_id=str(context.get("trace_id", "agent_chat")), allowed_function_tools=allowed_function_tools)
+        nlu = format_nlu(prediction.display_name, prediction.slots)
+        intent = prediction.display_name
+        slots = prediction.slots
+        intent_id = prediction.intent_id
+        func_name = prediction.function
+        if prediction.status == "clarification_required":
+            return {
+                "nlu": nlu,
+                "intent": intent,
+                "intent_id": intent_id,
+                "function": func_name,
+                "slots": slots,
+                "debug": prediction.model_dump(),
+                "tool": {
+                    "status": "clarification_required",
+                    "approval_required": False,
+                    "executed": False,
+                    "message": prediction.clarification.question if prediction.clarification else "请补充更明确的无人机操作意图。",
+                },
+                "nlg": prediction.clarification.question if prediction.clarification else "请补充更明确的无人机操作意图。",
+            }
+        action_handler = ActionRouter.get("drone")
+        if not action_handler:
+            return {"nlu": nlu, "intent": intent, "intent_id": intent_id, "function": func_name, "debug": prediction.model_dump(), "tool": None}
+        tool_response, nlg = await action_handler(func_name, message, slots)
+        return {
+            "nlu": nlu,
+            "intent": intent,
+            "intent_id": intent_id,
+            "function": func_name,
+            "slots": slots,
+            "debug": prediction.model_dump(),
+            "tool_manifest": tool_manifest,
+            "tool": tool_response,
+            "nlg": nlg,
+        }
+
+    def _prepare_main_agent_context(self, context: dict[str, Any]) -> dict[str, Any]:
+        """Apply the main-agent input rewrite stage.
+
+        Skill selection is intentionally not a hard pre-routing stage. The main
+        agent first rewrites and arbitrates the request, then attaches skill
+        context only for operational routes that benefit from domain hints.
+        """
+
+        original_message = str(context.get("original_message") or context.get("message", ""))
+        memory = context.get("memory") if isinstance(context.get("memory"), dict) else {}
+        rewritten_message, rewrite_debug = self._rewrite_user_input(original_message, memory)
+        return {**context, "message": rewritten_message, "rewritten_message": rewritten_message, "rewrite_debug": rewrite_debug}
+
+    def _attach_skill_context(self, context: dict[str, Any], route: str) -> dict[str, Any]:
+        """Attach optional skill hints after routing, without making skill a prerequisite."""
+
+        if route == "general_chat":
+            return {**context, "skill": None, "skill_selection": "skipped_general_chat"}
+        enriched = {**context}
+        rewritten_message = str(enriched.get("message", ""))
+        skill_id = select_skill(rewritten_message, enriched)
+        skill_manifest = {"skill_id": skill_id}
+        if "site_id" not in enriched and skill_id == "solar_inspection_skill":
+            enriched["site_id"] = "solar_site_A"
+        enriched["skill"] = skill_manifest
+        enriched["skill_selection"] = "post_route_hint"
+        return enriched
+
+    def _rewrite_user_input(self, message: str, memory: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+        """Deterministically rewrite light references before routing.
+
+        The prompt for an LLM rewrite lives in ``REWRITE_SYSTEM_PROMPT``. This
+        MVP keeps the runtime deterministic unless a dedicated rewrite LLM is
+        added, but still records which prompt governs the stage.
+        """
+
+        llm_rewritten, llm_debug = rewrite_with_llm(message, memory)
+        if llm_rewritten:
+            return llm_rewritten, llm_debug
+
+        rewritten = message.strip()
+        filled_slots = memory.get("filled_slots") if isinstance(memory.get("filled_slots"), dict) else {}
+        if rewritten and filled_slots:
+            for pronoun in ["这个任务", "该任务", "刚才那个任务"]:
+                if pronoun in rewritten and filled_slots.get("task_id"):
+                    rewritten = rewritten.replace(pronoun, str(filled_slots["task_id"]))
+            for pronoun in ["这个报告", "该报告"]:
+                if pronoun in rewritten and filled_slots.get("report_id"):
+                    rewritten = rewritten.replace(pronoun, str(filled_slots["report_id"]))
+        return rewritten or message, {"used": False, "reason": "deterministic_fallback", "llm_debug": llm_debug}
+
+    def _extract_memory_slots(self, result: dict[str, Any]) -> dict[str, Any]:
+        """Extract useful slots from routed results into working memory."""
+
+        slots: dict[str, Any] = {}
+        if isinstance(result.get("slots"), dict):
+            slots.update(result["slots"])
+        mission_plan = result.get("mission_plan")
+        if isinstance(mission_plan, dict):
+            for key in ["mission_plan_id", "task_id", "altitude_m", "risk_level"]:
+                if key in mission_plan:
+                    slots[key] = mission_plan[key]
+        report = result.get("report")
+        if isinstance(report, dict) and "report_id" in report:
+            slots["report_id"] = report["report_id"]
+        return slots
+
+    def _collect_approval_ids(self, value: Any) -> list[str]:
+        """Collect approval ids from nested agent artifacts."""
+
+        found: list[str] = []
+        if isinstance(value, dict):
+            approval_id = value.get("approval_id")
+            if isinstance(approval_id, str) and approval_id:
+                found.append(approval_id)
+            for item in value.values():
+                found.extend(self._collect_approval_ids(item))
+        elif isinstance(value, list):
+            for item in value:
+                found.extend(self._collect_approval_ids(item))
+        return list(dict.fromkeys(found))
+
+    def _contains_blocked_result(self, value: Any) -> bool:
+        """Return true if any nested tool or agent artifact is blocked."""
+
+        if isinstance(value, dict):
+            if value.get("status") == "blocked" or value.get("blocked") is True:
+                return True
+            return any(self._contains_blocked_result(item) for item in value.values())
+        if isinstance(value, list):
+            return any(self._contains_blocked_result(item) for item in value)
+        return False
+
+    def _summarize_tool_calls(self, agent: str, artifacts: dict[str, Any]) -> list[dict[str, Any]]:
+        """Expose a compact tool-call summary to the main agent without leaking internals."""
+
+        summary: list[dict[str, Any]] = []
+        tool = artifacts.get("tool")
+        if isinstance(tool, dict):
+            summary.append(
+                {
+                    "agent": agent,
+                    "tool_name": tool.get("tool_name"),
+                    "function": tool.get("function"),
+                    "status": tool.get("status"),
+                    "approval_id": tool.get("approval_id"),
+                }
+            )
+        return summary
+
+    @staticmethod
+    def _elapsed_ms(start: float) -> float:
+        """Return elapsed monotonic time in milliseconds for route-debug UI."""
+
+        return round((time.perf_counter() - start) * 1000, 2)
+
+    def _fallback_message(self, route_decision: AgentRouteDecision, result: dict[str, Any]) -> str:
+        """Return a user-facing fallback if the configured LLM is unavailable."""
+
+        answer = result.get("answer")
+        if route_decision.route == "general_chat" and isinstance(answer, str) and answer.strip():
+            return answer.strip()
+        nlg = result.get("nlg")
+        if isinstance(nlg, str) and nlg.strip():
+            return nlg.strip()
+        return self._message_for_route(route_decision)
+
+    def _message_for_route(self, route_decision: AgentRouteDecision) -> str:
+        """Build a concise Chinese response for the selected route."""
+
+        messages = {
+            "mission_planning": "已路由到任务规划 Agent，并生成航线草案、飞前检查和调度建议。",
+            "preflight_check": "已路由到飞前检查 Agent，返回飞前安全检查结果。",
+            "flight_monitor": "已路由到飞行监控 Copilot，返回遥测风险判断。",
+            "incident_response": "已路由到异常处置 Agent，仅输出建议并创建必要审批。",
+            "data_analysis": "已路由到数据分析 Agent，返回模拟缺陷识别结果。",
+            "report": "已路由到报告 Agent，生成报告草稿。",
+            "fleet_dispatch": "已路由到机队调度 Agent，生成调度计划。",
+            "direct_drone_command": "已路由到 ActionRouter 安全边界；安全关键动作需要人工审批。",
+            "general_chat": "已进入通用助手响应，未触发无人机动作。",
+        }
+        return messages[route_decision.route]
+
+    def _infer_event_type(self, message: str) -> str:
+        """Map Chinese incident wording into a supported incident type."""
+
+        if "失联" in message or "链路" in message:
+            return "lost_link"
+        if "gps" in message.lower() or "定位" in message:
+            return "weak_gps"
+        if "rtk" in message.lower():
+            return "rtk_lost"
+        if "风" in message:
+            return "high_wind"
+        if "偏航" in message or "偏离" in message:
+            return "route_deviation"
+        return "low_battery"
+
+    async def run_workflow(self, workflow_name: str, context: dict[str, Any]) -> dict[str, Any]:
+        """Run deterministic MVP workflows for tests and scenario replay."""
+
+        if workflow_name == "solar_inspection":
+            chat = await self.handle_chat(AgentChatRequest(user_id=context.get("user_id", "operator_001"), message=context["message"], context=context))
+            findings = await self.analysis.run({"flight_id": context.get("flight_id", "flight_001")})
+            report = await self.report.run({"flight_id": context.get("flight_id", "flight_001")})
+            return {**chat.structured_result, "findings": findings["findings"], "report": report}
+        if workflow_name == "monitor_event":
+            return await self.monitor.run(context)
+        raise ValueError(f"Unknown workflow: {workflow_name}")
+
+    async def call_tool(self, agent_name: str, tool_name: str, arguments: dict[str, Any]) -> ToolCallResult:
+        """Expose MCP gateway calls for routes and tests while preserving policy checks."""
+
+        return await mcp_gateway.call_tool(agent_name, tool_name, arguments)
+
+
+orchestrator = AgentOrchestrator()

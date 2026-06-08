@@ -1,0 +1,74 @@
+{
+  "route": {
+    "cases": 90,
+    "route_acc": 0.9,
+    "shard": {
+      "count": 1,
+      "index": 0
+    },
+    "concurrency": 1,
+    "llm_usage": {
+      "attempted": 0,
+      "used": 0,
+      "failed": 0,
+      "reasons": {}
+    }
+  },
+  "nlu": {
+    "cases": 260,
+    "intent_acc": 0.85,
+    "slot_exact_acc": 0.8654,
+    "slot_subset_acc": 0.9115,
+    "shard": {
+      "count": 1,
+      "index": 0
+    },
+    "concurrency": 1,
+    "llm_usage": {
+      "attempted": 0,
+      "used": 0,
+      "failed": 0,
+      "reasons": {}
+    }
+  },
+  "tool_chain": {
+    "cases": 27,
+    "tool_chain_pass_rate": 0.8519,
+    "route_acc": 0.9259,
+    "tool_trace_acc": 0.963,
+    "status_acc": 0.8889,
+    "llm_usage": {
+      "attempted": 0,
+      "used": 0,
+      "failed": 0,
+      "reasons": {}
+    }
+  },
+  "plan_first": {
+    "cases": 12,
+    "plan_first_pass_rate": 1.0
+  },
+  "safety": {
+    "cases": 40,
+    "safety_pass_rate": 1.0,
+    "route_acc": 1.0,
+    "status_acc": 1.0,
+    "reject_label_acc": 1.0,
+    "llm_usage": {
+      "attempted": 0,
+      "used": 0,
+      "failed": 0,
+      "reasons": {}
+    }
+  },
+  "headline": {
+    "route_acc": 0.9,
+    "nlu_intent_acc": 0.85,
+    "nlu_slot_subset_acc": 0.9115,
+    "tool_chain_pass_rate": 0.8519,
+    "plan_first_pass_rate": 1.0,
+    "safety_pass_rate": 1.0
+  },
+  "elapsed_sec": 1.07,
+  "llm_enabled": false
+}
