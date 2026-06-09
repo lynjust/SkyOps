@@ -20,6 +20,70 @@ def test_memory_service_records_hierarchical_turns() -> None:
     assert memory.working.missing_slots == ["altitude_m"]
 
 
+def test_compact_context_keeps_only_prompt_relevant_memory() -> None:
+    service = ConversationMemoryService(InMemoryConversationMemoryStore())
+    conversation_id = service.resolve_conversation_id("operator_001", "conv_compact")
+    service.append_turn(conversation_id, "operator_001", "user", "x" * 700, {"debug": "not_for_prompt"})
+    service.update_working_memory(conversation_id, "operator_001", active_route="mission_planning", filled_slots={"task_id": "task_001"})
+
+    context = service.compact_context(conversation_id, "operator_001")
+
+    assert context["recent_turns"][0] == {"role": "user", "content": "x" * 500}
+    assert context["working_memory"]["filled_slots"]["task_id"] == "task_001"
+    assert "updated_at" not in context["working_memory"]
+    assert context["memory_policy"]["content_limit_chars"] == 500
+    assert context["memory_policy"]["long_term_loaded"] is False
+    assert "long_term_summary" not in context
+
+
+def test_long_term_memory_loads_only_when_hook_matches() -> None:
+    service = ConversationMemoryService(InMemoryConversationMemoryStore())
+    conversation_id = service.resolve_conversation_id("operator_001", "conv_long_term")
+    memory = service.get_or_create(conversation_id, "operator_001")
+    memory.long_term.summary = "上次规划了 task_001"
+    service.store.save(memory)
+
+    default_context = service.compact_context(conversation_id, "operator_001", message="查询电量")
+    historical_context = service.compact_context(conversation_id, "operator_001", message="继续之前的任务")
+
+    assert "long_term_summary" not in default_context
+    assert historical_context["memory_policy"]["long_term_loaded"] is True
+    assert historical_context["long_term_summary"]["summary"] == "上次规划了 task_001"
+
+
+def test_orchestrator_deterministic_rewrite_uses_working_memory_slots() -> None:
+    orchestrator = AgentOrchestrator()
+    rewritten, debug = orchestrator._rewrite_user_input(
+        "生成这个任务的报告",
+        {"working_memory": {"filled_slots": {"task_id": "task_001"}}},
+    )
+
+    assert rewritten == "生成task_001的报告"
+    assert debug["reason"] == "deterministic_fallback"
+
+
+def test_agent_node_context_keeps_only_rewritten_message_and_runtime_state() -> None:
+    orchestrator = AgentOrchestrator()
+    node = type("Node", (), {"input_artifacts": ["mission_plan"]})()
+    context = {
+        "original_message": "生成这个任务的报告",
+        "message": "生成task_001的报告",
+        "rewritten_message": "生成task_001的报告",
+        "rewrite_debug": {"used": False},
+        "memory": {"working_memory": {"filled_slots": {"task_id": "task_001"}}},
+    }
+    card = type("Card", (), {"tool_manifest": {"tools": []}, "model_dump": lambda self: {"name": "report"}})()
+
+    node_context = orchestrator._build_agent_node_context(context, node, {"mission_plan": {"task_id": "task_001"}}, card)
+
+    assert node_context["message"] == "生成task_001的报告"
+    assert "original_message" not in node_context
+    assert "rewritten_message" not in node_context
+    assert "rewrite_debug" not in node_context
+    assert node_context["mission_plan"]["task_id"] == "task_001"
+    assert node_context["context_policy"]["long_term_memory"] == "hook_loaded"
+
+
 @pytest.mark.asyncio
 async def test_orchestrator_persists_conversation_id_and_memory() -> None:
     orchestrator = AgentOrchestrator()

@@ -1,10 +1,12 @@
-"""
+""" 
 SkyOps detailed comment: Exposes command-ingress API endpoints.
 
-English learning note:
+English interview note:
 - `/api/commands/ingest` simulates an external UDP/HTTP command entering SkyOps.
 - `/api/commands/recent` lets the dashboard show incoming commands and each microservice-style response.
 - `/api/commands/dispatchable-tools` exposes the ActionRouter catalog borrowed from the reference implementation.
+- This is an ingress simulation layer. It does not bypass the normal rejection,
+  intent, approval, and audit paths.
 
 中文说明：这里把外部指令入口、最近指令列表、可调度工具目录提供给 Dashboard。
 """
@@ -19,7 +21,11 @@ router = APIRouter(prefix="/api/commands", tags=["commands"])
 
 
 class CommandRequest(BaseModel):
-    """HTTP request body for simulating one incoming operator command."""
+    """HTTP body for one simulated external command.
+
+    English: ``source`` helps distinguish HTTP test input from UDP input.
+    中文：``source`` 用于区分 HTTP 测试输入和 UDP 输入来源。
+    """
 
     payload: str
     source: str = "http"

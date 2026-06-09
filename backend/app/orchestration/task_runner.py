@@ -74,6 +74,10 @@ class TaskRunner:
                 if partial:
                     agent_results = partial.pop("_agent_results", None)
                     aggregate.update(partial)
+                    tool_traces = self._collect_tool_traces(partial)
+                    if isinstance(agent_results, list):
+                        tool_traces.extend(self._collect_tool_traces(agent_results))
+                    self._merge_tool_traces(aggregate, tool_traces)
                     if isinstance(agent_results, list):
                         aggregate.setdefault("_agent_results", []).extend(agent_results)
                     aggregate.setdefault("_task_trace", []).append(trace)
@@ -115,3 +119,50 @@ class TaskRunner:
                     raise
                 await asyncio.sleep(0)
         raise RuntimeError("Task node failed without an exception.") from last_error
+
+    def _collect_tool_traces(self, value: Any) -> list[dict[str, Any]]:
+        """Find MCP traces anywhere inside a node result.
+
+        English: specialist agents may place ``_tool_trace`` inside their main
+        artifact, while LLM subchains may wrap artifacts one level deeper. The
+        runner centralizes extraction so final outputs always keep a stable
+        top-level trace for evaluators and dashboards.
+        中文：不同 Agent 返回 artifact 的层级可能不同，这里统一递归抽取
+        ``_tool_trace``，避免 LLM 子链路或嵌套结构导致工具调用记录丢失。
+        """
+
+        traces: list[dict[str, Any]] = []
+        if isinstance(value, dict):
+            trace_value = value.get("_tool_trace")
+            if isinstance(trace_value, dict):
+                traces.append(trace_value)
+            elif isinstance(trace_value, list):
+                traces.extend(item for item in trace_value if isinstance(item, dict))
+            for item in value.values():
+                traces.extend(self._collect_tool_traces(item))
+        elif isinstance(value, list):
+            for item in value:
+                traces.extend(self._collect_tool_traces(item))
+        return traces
+
+    def _merge_tool_traces(self, aggregate: dict[str, Any], traces: list[dict[str, Any]]) -> None:
+        """Append traces to ``_mcp_tool_trace`` without duplicating tool calls."""
+
+        if not traces:
+            return
+        existing = aggregate.setdefault("_mcp_tool_trace", [])
+        if not isinstance(existing, list):
+            aggregate["_mcp_tool_trace"] = []
+            existing = aggregate["_mcp_tool_trace"]
+        seen = {
+            str(item.get("tool_call_id") or item.get("tool_name"))
+            for item in existing
+            if isinstance(item, dict) and (item.get("tool_call_id") or item.get("tool_name"))
+        }
+        for trace in traces:
+            key = str(trace.get("tool_call_id") or trace.get("tool_name"))
+            if key and key in seen:
+                continue
+            existing.append(trace)
+            if key:
+                seen.add(key)

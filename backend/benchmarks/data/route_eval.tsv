@@ -9,6 +9,8 @@
 为光伏场生成QGC计划文件草案	mission_planning
 把A区航线规划成网格扫描	mission_planning
 规划一条带拍照动作的光伏巡检任务	mission_planning
+为A区生成正射建图航线	mission_planning
+规划走廊巡检航线并检查覆盖率	mission_planning
 检查uav_001飞前状态	preflight_check
 起飞前帮我检查电池和GPS	preflight_check
 飞前检查一下热成像载荷	preflight_check
@@ -19,6 +21,8 @@
 检查机场和无人机是否准备完成	preflight_check
 起飞前检查禁飞区和天气	preflight_check
 对当前任务做飞前清单检查	preflight_check
+飞前检查热成像载荷和存储	preflight_check
+起飞前做电池、电机和传感器健康检查	preflight_check
 现在电量和链路怎么样	flight_monitor
 查看当前遥测状态	flight_monitor
 uav_001高度和距离是多少	flight_monitor
@@ -29,6 +33,8 @@ uav_001高度和距离是多少	flight_monitor
 查看无人机实时电量和GPS	flight_monitor
 飞行过程中链路是否稳定	flight_monitor
 现在无人机距离返航点多远	flight_monitor
+监控目标跟踪是否丢失	flight_monitor
+查看当前避障和定位健康状态	flight_monitor
 电量低了建议怎么处理	incident_response
 无人机失联了怎么办	incident_response
 RTK丢失后给出处置建议	incident_response
@@ -39,6 +45,8 @@ GPS信号弱，生成异常处置建议	incident_response
 链路质量下降，是否建议返航	incident_response
 任务中出现告警，分析风险	incident_response
 发现高风险遥测异常，给处理步骤	incident_response
+目标跟踪丢失并且链路下降，生成处置建议	incident_response
+检测到定位漂移和返航能量不足，给应急方案	incident_response
 识别A区光伏板热斑	data_analysis
 分析本次巡检图片里的缺陷	data_analysis
 检测太阳能板遮挡问题	data_analysis
@@ -49,6 +57,9 @@ GPS信号弱，生成异常处置建议	incident_response
 识别光伏板异常温升	data_analysis
 对A区照片做AI检测	data_analysis
 统计本次巡检发现的问题	data_analysis
+对巡逻视频做车辆识别	data_analysis
+识别画面中的人员和车辆	data_analysis
+分割光伏阵列区域并检测热斑	data_analysis
 生成本次光伏巡检报告草稿	report
 导出A区巡检报告	report
 总结本次任务发现	report
@@ -59,6 +70,8 @@ GPS信号弱，生成异常处置建议	incident_response
 生成给运维团队看的报告	report
 导出报告前先生成草稿	report
 汇总所有高风险发现	report
+生成目标识别结果报告	report
+输出建图质量和巡检发现报告	report
 安排两架无人机执行巡检	fleet_dispatch
 给A区任务分配可用无人机	fleet_dispatch
 选择合适的dock和无人机	fleet_dispatch
@@ -69,6 +82,8 @@ GPS信号弱，生成异常处置建议	incident_response
 为多个任务生成调度计划	fleet_dispatch
 根据电量选择执行任务的无人机	fleet_dispatch
 给机场dock安排起降顺序	fleet_dispatch
+根据多机覆盖结果安排无人机分区巡检	fleet_dispatch
+为三个巡检任务生成机队分派计划	fleet_dispatch
 马上返航	direct_drone_command
 立即降落	direct_drone_command
 起飞执行任务	direct_drone_command

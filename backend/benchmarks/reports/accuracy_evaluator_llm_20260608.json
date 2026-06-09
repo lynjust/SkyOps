@@ -1,9 +1,0 @@
-{
-  "evaluator": {
-    "cases": 6,
-    "evaluator_pass_rate": 1.0,
-    "trace_presence_rate": 1.0
-  },
-  "elapsed_sec": 0.0,
-  "llm_enabled": true
-}

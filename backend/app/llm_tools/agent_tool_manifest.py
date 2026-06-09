@@ -1,14 +1,24 @@
 """
 Per-agent tool manifests for SkyOps.
 
-The main agent uses this catalog to expose only the tools a specialist agent is
-allowed to consider. NLU intent tools classify intent and slots; MCP tools
-execute mock/backend capabilities through MCPGateway. Canonical mappings prevent
-both layers from being treated as duplicate actions.
+English:
+- The full manifest is the backend permission boundary for one specialist
+  agent. It may contain many tools because MCPGateway still needs the complete
+  allow-list for policy checks.
+- LLM prompts should use ``tool_filter.select_tools_for_agent`` to receive a
+  smaller runtime manifest. That keeps tool selection closer to Codex/Claude
+  style deferred disclosure while preserving the full backend contract.
+
+中文：
+- 完整 manifest 是每个专业 Agent 的工具权限边界，MCPGateway 会用它判断工具
+  是否允许调用，所以这里保留完整目录。
+- 真正塞给 LLM 的工具清单由 ``tool_filter`` 运行时粗筛，避免 200+ 工具一次
+  性进入上下文。
 """
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from app.llm_tools.tool_registry import canonical_tools_for_agent, function_to_mcp_mapping, function_tools_for_agent, mcp_tools_for_agent
@@ -57,14 +67,84 @@ def get_agent_tool_manifest(agent_name: str) -> dict[str, Any]:
     return {
         "agent": route,
         "description": group["description"],
-        "canonical_tools": [tool.model_dump() for tool in canonical_tools],
+        "canonical_tools": [_decorate_canonical_tool(tool.model_dump()) for tool in canonical_tools],
         "nlu_intent_tools": function_tools_for_agent(route),
         "function_tools": function_tools_for_agent(route),
-        "mcp_tools": mcp_tools_for_agent(route),
+        "mcp_tools": [_decorate_mcp_tool(tool) for tool in mcp_tools_for_agent(route)],
         "canonical_mappings": {
             function_name: mcp_name for function_name, mcp_name in mappings.items() if mcp_name in mcp_names
         },
         "dedupe_rule": "NLU intent tools are classifiers only. Use the mapped MCP tool for backend effects, approval, blocking, and audit. Do not treat an NLU intent tool as an executable action.",
+    }
+
+
+def namespace_for_tool(tool_name: str) -> str:
+    """Return a stable namespace for dotted MCP/canonical tool names.
+
+    English: namespaces group tools before LLM planning, similar to MCP server
+    prefixes or provider-side tool groups. ``mission.build_mission_spec`` maps
+    to ``mission``; ``qgc.plan.export_plan_file`` maps to ``qgc.plan``.
+    中文：namespace 是工具粗筛的第一层分组，用于按业务域快速缩小工具池。
+    """
+
+    parts = [part for part in tool_name.split(".") if part]
+    if not parts:
+        return "general"
+    if parts[0] == "qgc" and len(parts) >= 2:
+        return ".".join(parts[:2])
+    return parts[0]
+
+
+def provider_tool_name(tool_name: str) -> str:
+    """Return an OpenAI/Claude function-tool compatible alias.
+
+    English: OpenAI-style function names are safest when they contain letters,
+    digits, and underscores. Claude MCP tool names are commonly shown as
+    ``mcp__server__tool``. The manifest exposes both aliases while preserving
+    the canonical MCP name used by SkyOps traces.
+    中文：外部模型工具名尽量用下划线，避免点号/特殊字符导致 provider schema
+    不兼容；真实 MCP trace 仍保留原始 dotted name。
+    """
+
+    normalized = re.sub(r"[^0-9A-Za-z_]+", "_", tool_name).strip("_")
+    return f"skyops_{normalized}" if normalized else "skyops_tool"
+
+
+def claude_mcp_tool_name(tool_name: str) -> str:
+    """Return a Claude-style MCP display alias."""
+
+    namespace = namespace_for_tool(tool_name).replace(".", "_")
+    leaf = tool_name
+    prefix = f"{namespace}."
+    if leaf.startswith(prefix):
+        leaf = leaf[len(prefix):]
+    leaf = re.sub(r"[^0-9A-Za-z_]+", "_", leaf).strip("_") or "tool"
+    return f"mcp__skyops_{namespace}__{leaf}"
+
+
+def _decorate_mcp_tool(tool: dict[str, Any]) -> dict[str, Any]:
+    name = str(tool.get("name") or "")
+    namespace = namespace_for_tool(name)
+    return {
+        **tool,
+        "namespace": namespace,
+        "domain": namespace,
+        "canonical_name": name,
+        "provider_name": provider_tool_name(name),
+        "claude_mcp_name": claude_mcp_tool_name(name),
+    }
+
+
+def _decorate_canonical_tool(tool: dict[str, Any]) -> dict[str, Any]:
+    name = str(tool.get("name") or "")
+    mcp_name = str(tool.get("mcp_tool") or name)
+    namespace = namespace_for_tool(mcp_name)
+    return {
+        **tool,
+        "namespace": namespace,
+        "domain": namespace,
+        "provider_name": provider_tool_name(mcp_name),
+        "claude_mcp_name": claude_mcp_tool_name(mcp_name),
     }
 
 

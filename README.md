@@ -84,7 +84,7 @@ Policy:
 中文说明：AgentRouter 负责选专业 Agent；ActionRouter 负责动作安全边界。
 ## ActionRouter and Human-in-the-Loop
 
-`ActionRouter` replaces the older `DMFactory` naming. It is the layer after NLU:
+`ActionRouter` is the layer after NLU:
 
 ```text
 NLU: query -> intent + slots

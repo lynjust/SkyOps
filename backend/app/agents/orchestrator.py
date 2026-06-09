@@ -33,6 +33,8 @@ from app.intent import predict_intent
 from app.intent.legacy_nlu_adapter import format_nlu
 from app.llm_tools.agent_tool_manifest import get_agent_tool_manifest
 from app.llm_tools.skills import select_skill
+from app.llm_tools.skills.toolchain_playbooks import get_toolchain_playbook
+from app.llm_tools.tool_filter import select_tools_for_agent
 from app.mcp.gateway import mcp_gateway
 from app.orchestration.coordinator import OrchestrationCoordinator
 from app.orchestration.agent_protocol import AgentTaskEnvelope, AgentTaskResult, get_agent_card
@@ -44,7 +46,19 @@ from app.orchestration.task_runner import TaskRunner
 
 
 class AgentOrchestrator:
-    """Coordinates specialist agents without allowing autonomous flight control."""
+    """Coordinates specialist agents without allowing autonomous flight control.
+
+    English interview note:
+    - This is the main-agent layer: memory -> rewrite -> arbitration/routing ->
+      TaskGraph -> specialist agents -> validation -> final NLG.
+    - Direct drone commands are delegated to ``ActionRouter``. That keeps
+      LangGraph approval interrupts and audit logging outside the normal
+      specialist-agent path.
+
+    中文说明：
+    - 这是主 Agent 编排层：记忆、改写、仲裁/路由、任务图、专业 Agent、校验、最终回复。
+    - 直接无人机动作交给 ActionRouter，确保安全审批和审计不会被专业 Agent 绕过。
+    """
 
     def __init__(self) -> None:
         self.agent_router = agent_router
@@ -126,7 +140,7 @@ class AgentOrchestrator:
         timing_ms: dict[str, float] = {}
 
         conversation_id = conversation_memory_service.resolve_conversation_id(request.user_id, request.conversation_id or request.context.get("conversation_id"))
-        memory_context = conversation_memory_service.compact_context(conversation_id, request.user_id)
+        memory_context = conversation_memory_service.compact_context(conversation_id, request.user_id, message=request.message)
         timing_ms["memory_load"] = self._elapsed_ms(stage_start)
         yield progress_event("memory", "complete", "Conversation memory loaded.", {"conversation_id": conversation_id})
 
@@ -261,7 +275,7 @@ class AgentOrchestrator:
         timing_ms: dict[str, float] = {}
 
         conversation_id = conversation_memory_service.resolve_conversation_id(request.user_id, request.conversation_id or request.context.get("conversation_id"))
-        memory_context = conversation_memory_service.compact_context(conversation_id, request.user_id)
+        memory_context = conversation_memory_service.compact_context(conversation_id, request.user_id, message=request.message)
         timing_ms["memory_load"] = self._elapsed_ms(stage_start)
 
         stage_start = time.perf_counter()
@@ -367,11 +381,10 @@ class AgentOrchestrator:
     ) -> dict[str, Any]:
         """Execute one route-specific TaskGraph node through the internal agent protocol."""
 
-        node_context = {**context}
-        node_context["active_agent"] = node.agent
         card = get_agent_card(node.agent)
-        node_context["agent_card"] = card.model_dump()
-        node_context["tool_manifest"] = card.tool_manifest
+        node_context = self._build_agent_node_context(context, node, aggregate, card)
+        node_context["active_agent"] = node.agent
+        node_context["route"] = node.route or route_decision.route
         mission_plan = aggregate.get("mission_plan")
         if isinstance(mission_plan, dict):
             node_context.update(mission_plan)
@@ -379,6 +392,7 @@ class AgentOrchestrator:
             if artifact_name in aggregate:
                 node_context[artifact_name] = aggregate[artifact_name]
 
+        envelope_card = self._filtered_agent_card(card, node_context["tool_manifest"])
         envelope = AgentTaskEnvelope(
             task_id=node.id,
             agent=node.agent,
@@ -386,10 +400,64 @@ class AgentOrchestrator:
             context=node_context,
             dependencies=node.depends_on,
             expected_artifacts=node.output_artifacts,
-            card=card,
+            card=envelope_card,
         )
         agent_result = await self._dispatch_agent_task(envelope, route_decision)
         return {**agent_result.artifacts, "_agent_results": [agent_result.model_dump()]}
+
+    def _build_agent_node_context(self, context: dict[str, Any], node: TaskNode, aggregate: dict[str, Any], card: Any) -> dict[str, Any]:
+        """Build the lean context passed to a specialist agent.
+
+        English: Orchestration-only fields such as original_message,
+        rewritten_message, and rewrite_debug stay in the main-agent trace. Child
+        agents receive the rewritten ``message`` plus memory, skill hints, card,
+        manifest, and declared input artifacts.
+        中文：原始输入、改写调试等属于主编排层；子 Agent 只接收改写后的 message、记忆、skill、Agent Card、工具清单和上游 artifact。
+        """
+
+        excluded = {"original_message", "rewritten_message", "rewrite_debug"}
+        allowed = {key: value for key, value in context.items() if key not in excluded}
+        original_message = str(context.get("original_message") or "")
+        rewritten_message = str(context.get("message") or "")
+        node_agent = str(getattr(node, "agent", ""))
+        if node_agent == "direct_drone_command" and original_message and original_message != rewritten_message:
+            allowed["safety_raw_message"] = original_message
+        full_card = card.model_dump()
+        route = str(getattr(node, "route", "") or context.get("route", ""))
+        playbook = get_toolchain_playbook(route)
+        manifest_agent = node_agent or str(card.tool_manifest.get("agent", "") if isinstance(card.tool_manifest, dict) else "")
+        filtered_manifest = select_tools_for_agent(
+            message=str(context.get("message", "")),
+            route=route,
+            agent=manifest_agent,
+            manifest=card.tool_manifest,
+            skill=context.get("skill") if isinstance(context.get("skill"), dict) else None,
+            playbook=playbook,
+        )
+        allowed["agent_card"] = {**full_card, "tool_manifest": filtered_manifest}
+        allowed["tool_manifest"] = filtered_manifest
+        allowed["context_policy"] = {
+            "message": "rewritten_only",
+            "long_term_memory": "hook_loaded",
+            "tool_manifest": "route_playbook_namespace_keyword_top_n",
+            "input_artifacts": node.input_artifacts,
+        }
+        for artifact_name in node.input_artifacts:
+            if artifact_name in aggregate:
+                allowed[artifact_name] = aggregate[artifact_name]
+        return allowed
+
+    def _filtered_agent_card(self, card: Any, filtered_manifest: dict[str, Any]) -> Any:
+        """Create an envelope card whose prompt-facing manifest is already filtered."""
+
+        return type(
+            "FilteredAgentCard",
+            (),
+            {
+                "tool_manifest": filtered_manifest,
+                "model_dump": lambda _self: {**card.model_dump(), "tool_manifest": filtered_manifest},
+            },
+        )()
 
     async def _dispatch_agent_task(self, envelope: AgentTaskEnvelope, route_decision: AgentRouteDecision) -> AgentTaskResult:
         """Send one task envelope to a specialist agent and normalize artifacts."""
@@ -398,8 +466,7 @@ class AgentOrchestrator:
         context = envelope.context
         if self.subagent_runner.enabled() and context.get("use_llm_subagent", True) is not False:
             llm_result = await self.subagent_runner.run(envelope)
-            meaningful_artifacts = [key for key in llm_result.artifacts if not key.startswith("_")]
-            if meaningful_artifacts:
+            if self._accept_llm_subagent_result(envelope, route_decision, llm_result):
                 self._attach_validation_trace(agent, llm_result.artifacts)
                 return llm_result
 
@@ -436,53 +503,57 @@ class AgentOrchestrator:
             blocked=blocked,
             message=artifacts.get("nlg") if isinstance(artifacts.get("nlg"), str) else None,
         )
-    async def _run_routed_agent(self, route_decision: AgentRouteDecision, context: dict[str, Any]) -> dict[str, Any]:
-        """Execute the specialist selected by AgentRouter and normalize output."""
 
-        route = route_decision.route
-        if route == "mission_planning":
-            plan = await self.mission_planning.run(context)
-            self._attach_validation_trace("mission_planning", plan)
-            preflight = await self.preflight.run({**context, **plan})
-            dispatch = await self.dispatch.run({**context, **plan})
-            return {"mission_plan": plan, "preflight_check": preflight, "dispatch_plan": dispatch}
+    def _accept_llm_subagent_result(
+        self,
+        envelope: AgentTaskEnvelope,
+        route_decision: AgentRouteDecision,
+        llm_result: AgentTaskResult,
+    ) -> bool:
+        """Return true only when an LLM subagent satisfies the node contract.
 
-        if route == "preflight_check":
-            preflight = await self.preflight.run(context)
-            self._attach_validation_trace("preflight_check", preflight)
-            return {"preflight_check": preflight}
+        English: LLM subagents are useful for reasoning and drafting, but for
+        operational tool-chain routes they must preserve the declared artifact
+        keys and real MCP tool traces. Otherwise the orchestrator falls back to
+        deterministic agents that call the mock MCP gateway directly.
+        中文：LLM 子 Agent 可以辅助推理和草拟，但业务工具链必须保留稳定
+        artifact key 和真实 MCP 调用 trace；不满足时自动回退到确定性 Agent。
+        """
 
-        if route == "flight_monitor":
-            monitoring = await self.monitor.run(context)
-            self._attach_validation_trace("flight_monitor", monitoring)
-            return {"monitoring": monitoring}
+        meaningful_artifacts = [key for key in llm_result.artifacts if not key.startswith("_")]
+        if not meaningful_artifacts:
+            return False
+        expected = [artifact for artifact in envelope.expected_artifacts if artifact]
+        if expected and not all(artifact in llm_result.artifacts for artifact in expected):
+            return False
+        playbook = get_toolchain_playbook(route_decision.route)
+        required_tools = playbook.required_tools_for_agent(envelope.agent) if playbook else ()
+        if required_tools and not self._artifacts_contain_tools(llm_result.artifacts, required_tools):
+            return False
+        return True
 
-        if route == "incident_response":
-            enriched_context = {"event_type": self._infer_event_type(context.get("message", "")), **context}
-            incident = await self.incident.run(enriched_context)
-            self._attach_validation_trace("incident_response", incident)
-            return {"incident_response": incident}
+    def _artifacts_contain_tools(self, artifacts: dict[str, Any], required_tools: tuple[str, ...]) -> bool:
+        """Check whether nested artifact traces mention all required MCP tools."""
 
-        if route == "data_analysis":
-            analysis = await self.analysis.run({"flight_id": context.get("flight_id", "flight_001"), **context})
-            self._attach_validation_trace("data_analysis", analysis)
-            return {"analysis": analysis}
+        text = str(self._collect_nested_tool_traces(artifacts))
+        return all(tool in text for tool in required_tools)
 
-        if route == "report":
-            report = await self.report.run({"flight_id": context.get("flight_id", "flight_001"), **context})
-            self._attach_validation_trace("report", report)
-            return {"report": report}
+    def _collect_nested_tool_traces(self, value: Any) -> list[dict[str, Any]]:
+        """Collect nested MCP trace dictionaries from an artifact payload."""
 
-        if route == "fleet_dispatch":
-            dispatch = await self.dispatch.run(context)
-            self._attach_validation_trace("fleet_dispatch", dispatch)
-            return {"dispatch_plan": dispatch}
-
-        if route == "direct_drone_command":
-            return await self._run_direct_drone_command(context)
-
-        return self._run_general_chat(route_decision, context)
-
+        traces: list[dict[str, Any]] = []
+        if isinstance(value, dict):
+            trace = value.get("_tool_trace")
+            if isinstance(trace, dict):
+                traces.append(trace)
+            elif isinstance(trace, list):
+                traces.extend(item for item in trace if isinstance(item, dict))
+            for item in value.values():
+                traces.extend(self._collect_nested_tool_traces(item))
+        elif isinstance(value, list):
+            for item in value:
+                traces.extend(self._collect_nested_tool_traces(item))
+        return traces
     def _attach_validation_trace(self, route: str, artifacts: dict[str, Any]) -> None:
         checks = run_post_agent_hooks(route, artifacts)
         if checks:
@@ -516,6 +587,7 @@ class AgentOrchestrator:
         """Convert direct drone text into an ActionRouter call guarded by LangGraph."""
 
         message = context.get("message", "")
+        safety_query = f"{context.get('safety_raw_message', '')}\n{message}" if context.get("safety_raw_message") else str(message)
         tool_manifest = context.get("tool_manifest") if isinstance(context.get("tool_manifest"), dict) else get_agent_tool_manifest("direct_drone_command")
         allowed_function_tools = tool_manifest.get("nlu_intent_tools") if isinstance(tool_manifest.get("nlu_intent_tools"), list) else None
         if allowed_function_tools is None:
@@ -545,7 +617,7 @@ class AgentOrchestrator:
         action_handler = ActionRouter.get("drone")
         if not action_handler:
             return {"nlu": nlu, "intent": intent, "intent_id": intent_id, "function": func_name, "debug": prediction.model_dump(), "tool": None}
-        tool_response, nlg = await action_handler(func_name, message, slots)
+        tool_response, nlg = await action_handler(func_name, safety_query, slots)
         return {
             "nlu": nlu,
             "intent": intent,
@@ -579,7 +651,11 @@ class AgentOrchestrator:
         enriched = {**context}
         rewritten_message = str(enriched.get("message", ""))
         skill_id = select_skill(rewritten_message, enriched)
-        skill_manifest = {"skill_id": skill_id}
+        playbook = get_toolchain_playbook(route)
+        skill_manifest = {
+            "skill_id": skill_id,
+            "route_playbook": playbook.model_dump() if playbook else None,
+        }
         if "site_id" not in enriched and skill_id == "solar_inspection_skill":
             enriched["site_id"] = "solar_site_A"
         enriched["skill"] = skill_manifest
@@ -599,7 +675,8 @@ class AgentOrchestrator:
             return llm_rewritten, llm_debug
 
         rewritten = message.strip()
-        filled_slots = memory.get("filled_slots") if isinstance(memory.get("filled_slots"), dict) else {}
+        working_memory = memory.get("working_memory") if isinstance(memory.get("working_memory"), dict) else {}
+        filled_slots = working_memory.get("filled_slots") if isinstance(working_memory.get("filled_slots"), dict) else {}
         if rewritten and filled_slots:
             for pronoun in ["这个任务", "该任务", "刚才那个任务"]:
                 if pronoun in rewritten and filled_slots.get("task_id"):

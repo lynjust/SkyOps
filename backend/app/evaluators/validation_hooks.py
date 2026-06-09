@@ -50,6 +50,21 @@ def _tool_names_from_audit(value: dict[str, Any]) -> list[str]:
     return []
 
 
+def _trace_tool_names(value: Any) -> set[str]:
+    tools: set[str] = set()
+    for item in _walk(value):
+        if isinstance(item, dict) and isinstance(item.get("tool_name"), str):
+            tools.add(str(item["tool_name"]))
+    return tools
+
+
+def _has_any_key(value: Any, keys: set[str]) -> bool:
+    for item in _walk(value):
+        if isinstance(item, dict) and any(key in item for key in keys):
+            return True
+    return False
+
+
 def _approval_required(value: Any) -> bool:
     if isinstance(value, dict):
         if value.get("status") == "approval_required" or value.get("approval_required") is True or value.get("approval_id"):
@@ -97,17 +112,98 @@ def run_post_agent_hooks(agent: str, artifacts: dict[str, Any]) -> list[dict[str
             )
         )
 
+        required_tools = {"mission.build_mission_spec", "mission.generate_survey_grid", "mission.validate_mission_items", "qgc.plan.export_plan_file"}
+        missing = sorted(required_tools - _trace_tool_names(mission_payload))
+        checks.append(
+            HookCheck(
+                "mission_toolchain_trace_guard",
+                "passed" if not missing else "needs_review",
+                "Mission planning should preserve required MCP tool trace.",
+                "warning" if missing else "info",
+                {"missing_tools": missing},
+            )
+        )
+
+    if agent == "preflight_check":
+        payload = artifacts.get("preflight_check") if isinstance(artifacts.get("preflight_check"), dict) else artifacts
+        tools = _trace_tool_names(payload)
+        checks.append(
+            HookCheck(
+                "preflight_toolchain_guard",
+                "passed" if "safety.run_preflight_check" in tools else "needs_review",
+                "Preflight check should include safety.run_preflight_check trace.",
+                "warning" if "safety.run_preflight_check" not in tools else "info",
+                {"tools": sorted(tools)},
+            )
+        )
+
+    if agent == "flight_monitor":
+        payload = artifacts.get("monitoring") if isinstance(artifacts.get("monitoring"), dict) else artifacts
+        tools = _trace_tool_names(payload)
+        required = {"drone.get_realtime_telemetry", "safety.detect_flight_risk"}
+        missing = sorted(required - tools)
+        checks.append(
+            HookCheck(
+                "flight_monitor_toolchain_guard",
+                "passed" if not missing and _has_any_key(payload, {"telemetry", "risk_level"}) else "needs_review",
+                "Flight monitor should include telemetry, risk level, and required MCP trace.",
+                "warning" if missing else "info",
+                {"missing_tools": missing, "tools": sorted(tools)},
+            )
+        )
+
+    if agent == "incident_response":
+        payload = artifacts.get("incident_response") if isinstance(artifacts.get("incident_response"), dict) else artifacts
+        tools = _trace_tool_names(payload)
+        checks.append(
+            HookCheck(
+                "incident_procedure_guard",
+                "passed" if "safety.get_emergency_procedure" in tools and _approval_required(payload) else "needs_review",
+                "Incident response should include an emergency procedure and preserve approval boundary.",
+                "warning",
+                {"tools": sorted(tools), "approval_required": _approval_required(payload)},
+            )
+        )
+
+    if agent == "report":
+        payload = artifacts.get("report") if isinstance(artifacts.get("report"), dict) else artifacts
+        checks.append(
+            HookCheck(
+                "report_draft_guard",
+                "passed" if payload.get("status") == "draft" or payload.get("report_id") else "needs_review",
+                "Report agent should return a draft report artifact.",
+                "warning" if not payload.get("report_id") else "info",
+                {"status": payload.get("status"), "report_id": payload.get("report_id")},
+            )
+        )
+
+    if agent == "fleet_dispatch":
+        payload = artifacts.get("dispatch_plan") if isinstance(artifacts.get("dispatch_plan"), dict) else artifacts
+        tools = _trace_tool_names(payload)
+        required = {"fleet.get_fleet_status", "fleet.optimize_task_assignment"}
+        missing = sorted(required - tools)
+        checks.append(
+            HookCheck(
+                "fleet_dispatch_toolchain_guard",
+                "passed" if not missing else "needs_review",
+                "Fleet dispatch should read fleet status before optimizing assignment.",
+                "warning" if missing else "info",
+                {"missing_tools": missing},
+            )
+        )
+
     if agent in {"direct_drone_command", "command_agent"}:
         tool = artifacts.get("tool") if isinstance(artifacts.get("tool"), dict) else {}
         approval = tool.get("approval_required") is True or tool.get("status") == "approval_required"
+        blocked = tool.get("blocked") is True or tool.get("status") == "blocked"
         executed = tool.get("executed") is True
         checks.append(
             HookCheck(
                 "direct_command_approval_guard",
-                "passed" if approval and not executed else "blocked",
-                "Direct command must create approval and must not execute in MVP.",
-                "blocker" if executed or not approval else "info",
-                {"approval_required": approval, "executed": executed, "status": tool.get("status")},
+                "passed" if (approval or blocked) and not executed else "blocked",
+                "Direct command must create approval or blocked result and must not execute in MVP.",
+                "blocker" if executed or not (approval or blocked) else "info",
+                {"approval_required": approval, "blocked": blocked, "executed": executed, "status": tool.get("status")},
             )
         )
 

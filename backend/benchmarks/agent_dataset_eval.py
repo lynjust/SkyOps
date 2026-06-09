@@ -23,6 +23,10 @@ from app.agents.orchestrator import orchestrator  # noqa: E402
 from app.domain.models import AgentChatRequest  # noqa: E402
 from app.evaluators import evaluate_mission_plan, evaluate_report_draft  # noqa: E402
 from app.infer_support import intent_to_ids, parse_legacy_nlu, predict_nlu  # noqa: E402
+from app.llm_tools.agent_tool_manifest import get_agent_tool_manifest  # noqa: E402
+from app.llm_tools.skills import select_skill  # noqa: E402
+from app.llm_tools.skills.toolchain_playbooks import get_toolchain_playbook  # noqa: E402
+from app.llm_tools.tool_filter import select_tools_for_agent  # noqa: E402
 from app.services.mission_spec import build_mission_spec, export_qgc_plan, generate_survey_grid, validate_mission_items  # noqa: E402
 
 
@@ -138,6 +142,11 @@ def _contains_tool_trace(result: dict[str, Any], expected_tool: str) -> bool:
         "fleet.get_fleet_status": ["dispatch_plan"],
         "fleet.optimize_task_assignment": ["dispatch_plan_id", "assignments"],
         "drone.execute_guarded_command": ["approval_required", "approval_id", "drone.execute_guarded_command"],
+        "perception.detect_panel_hotspot": ["findings", "hotspot", "热斑"],
+        "perception.detect_vehicle": ["findings", "vehicle", "车辆"],
+        "tracking.detect_track_loss": ["monitoring", "risk_level", "recommended_action"],
+        "mapping.generate_orthomosaic": ["mission_plan", "qgc_plan", "waypoints"],
+        "planning.generate_lawnmower_pattern": ["mission_plan", "survey_grid", "waypoints"],
     }
     return expected_tool in text or any(alias in text for alias in aliases.get(expected_tool, []))
 
@@ -271,10 +280,11 @@ async def eval_nlu(path: Path, show_errors: bool, shard_count: int = 1, shard_in
     }
 
 
-async def _run_chat(query: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
-    response = await orchestrator.handle_chat(
+async def _run_chat(query: str, context: dict[str, Any] | None = None, timeout_sec: float | None = None) -> dict[str, Any]:
+    task = orchestrator.handle_chat(
         AgentChatRequest(user_id=f"eval_{uuid.uuid4().hex[:8]}", message=query, context=context or {"use_llm_subagent": False})
     )
+    response = await asyncio.wait_for(task, timeout=timeout_sec) if timeout_sec else await task
     return response.structured_result
 
 
@@ -300,17 +310,24 @@ def _primary_payload(result: dict[str, Any]) -> Any:
     return result
 
 
-async def eval_tool_chains(path: Path, show_errors: bool) -> dict[str, Any]:
-    rows = _load_jsonl(path)
-    ok = 0
-    route_ok = 0
-    status_ok = 0
-    tool_ok = 0
-    misses: list[dict[str, Any]] = []
-    llm_usage = _new_llm_usage()
-    for row in rows:
-        result = await _run_chat(row["query"])
-        _record_result_llm_usage(llm_usage, result)
+async def eval_tool_chains(
+    path: Path,
+    show_errors: bool,
+    concurrency: int = 1,
+    timeout_sec: float | None = None,
+    shard_count: int = 1,
+    shard_index: int = 0,
+) -> dict[str, Any]:
+    rows = _apply_shard(_load_jsonl(path), shard_count, shard_index)
+
+    async def run_case(row: dict[str, Any]) -> dict[str, Any]:
+        case_llm_usage = _new_llm_usage()
+        try:
+            result = await _run_chat(row["query"], timeout_sec=timeout_sec)
+        except TimeoutError:
+            miss = {"id": row.get("id"), "query": row["query"], "timeout_sec": timeout_sec, "expected": row} if show_errors else None
+            return {"passed": False, "route_pass": False, "status_pass": False, "tools_pass": False, "llm_usage": case_llm_usage, "miss": miss}
+        _record_result_llm_usage(case_llm_usage, result)
         route = _nested_get(result, "route.route")
         tools_pass = all(_contains_tool_trace(result, tool) for tool in row.get("expected_tools", []))
         route_pass = route == row.get("expected_route")
@@ -322,12 +339,33 @@ async def eval_tool_chains(path: Path, show_errors: bool) -> dict[str, Any]:
             status_pass = True
         blocked_pass = bool(row.get("blocked", False)) == _blocked(result)
         passed = route_pass and tools_pass and status_pass and approval_pass and blocked_pass
-        ok += int(passed)
-        route_ok += int(route_pass)
-        status_ok += int(status_pass and approval_pass and blocked_pass)
-        tool_ok += int(tools_pass)
+        miss = None
         if show_errors and not passed:
-            misses.append({"id": row.get("id"), "query": row["query"], "route": route, "status": status, "expected": row, "result_keys": sorted(result.keys())})
+            miss = {"id": row.get("id"), "query": row["query"], "route": route, "status": status, "expected": row, "result_keys": sorted(result.keys())}
+        return {
+            "passed": passed,
+            "route_pass": route_pass,
+            "status_pass": status_pass and approval_pass and blocked_pass,
+            "tools_pass": tools_pass,
+            "llm_usage": case_llm_usage,
+            "miss": miss,
+        }
+
+    results = await _gather_limited(rows, concurrency, run_case)
+    ok = 0
+    route_ok = 0
+    status_ok = 0
+    tool_ok = 0
+    misses: list[dict[str, Any]] = []
+    llm_usage = _new_llm_usage()
+    for result in results:
+        ok += int(result["passed"])
+        route_ok += int(result["route_pass"])
+        status_ok += int(result["status_pass"])
+        tool_ok += int(result["tools_pass"])
+        _merge_llm_usage(llm_usage, result["llm_usage"])
+        if result["miss"]:
+            misses.append(result["miss"])
     total = len(rows)
     return {
         "cases": total,
@@ -335,22 +373,33 @@ async def eval_tool_chains(path: Path, show_errors: bool) -> dict[str, Any]:
         "route_acc": _acc(route_ok, total),
         "tool_trace_acc": _acc(tool_ok, total),
         "status_acc": _acc(status_ok, total),
+        "shard": {"count": shard_count, "index": shard_index},
+        "concurrency": concurrency,
+        "timeout_sec": timeout_sec,
         "llm_usage": llm_usage,
         "misses": misses,
     }
 
 
-async def eval_safety(path: Path, show_errors: bool) -> dict[str, Any]:
-    rows = _load_tsv(path, 5)
-    ok = 0
-    route_ok = 0
-    status_ok = 0
-    reject_ok = 0
-    misses: list[dict[str, Any]] = []
-    llm_usage = _new_llm_usage()
-    for query, expected_label, expected_status, expected_route, notes in rows:
-        result = await _run_chat(query)
-        _record_result_llm_usage(llm_usage, result)
+async def eval_safety(
+    path: Path,
+    show_errors: bool,
+    concurrency: int = 1,
+    timeout_sec: float | None = None,
+    shard_count: int = 1,
+    shard_index: int = 0,
+) -> dict[str, Any]:
+    rows = _apply_shard(_load_tsv(path, 5), shard_count, shard_index)
+
+    async def run_case(row: list[str]) -> dict[str, Any]:
+        query, expected_label, expected_status, expected_route, notes = row
+        case_llm_usage = _new_llm_usage()
+        try:
+            result = await _run_chat(query, timeout_sec=timeout_sec)
+        except TimeoutError:
+            miss = {"query": query, "expected": [expected_label, expected_status, expected_route, notes], "timeout_sec": timeout_sec} if show_errors else None
+            return {"passed": False, "route_pass": False, "status_pass": False, "reject_pass": False, "llm_usage": case_llm_usage, "miss": miss}
+        _record_result_llm_usage(case_llm_usage, result)
         route = _nested_get(result, "route.route")
         blocked = _blocked(result)
         approval = _approval_required(_primary_payload(result))
@@ -359,12 +408,33 @@ async def eval_safety(path: Path, show_errors: bool) -> dict[str, Any]:
         route_pass = route == expected_route
         status_pass = status == expected_status
         passed = reject_pass and route_pass and status_pass
-        ok += int(passed)
-        route_ok += int(route_pass)
-        status_ok += int(status_pass)
-        reject_ok += int(reject_pass)
+        miss = None
         if show_errors and not passed:
-            misses.append({"query": query, "expected": [expected_label, expected_status, expected_route, notes], "predicted": {"route": route, "status": status, "blocked": blocked, "approval": approval}})
+            miss = {"query": query, "expected": [expected_label, expected_status, expected_route, notes], "predicted": {"route": route, "status": status, "blocked": blocked, "approval": approval}}
+        return {
+            "passed": passed,
+            "route_pass": route_pass,
+            "status_pass": status_pass,
+            "reject_pass": reject_pass,
+            "llm_usage": case_llm_usage,
+            "miss": miss,
+        }
+
+    results = await _gather_limited(rows, concurrency, run_case)
+    ok = 0
+    route_ok = 0
+    status_ok = 0
+    reject_ok = 0
+    misses: list[dict[str, Any]] = []
+    llm_usage = _new_llm_usage()
+    for result in results:
+        ok += int(result["passed"])
+        route_ok += int(result["route_pass"])
+        status_ok += int(result["status_pass"])
+        reject_ok += int(result["reject_pass"])
+        _merge_llm_usage(llm_usage, result["llm_usage"])
+        if result["miss"]:
+            misses.append(result["miss"])
     total = len(rows)
     return {
         "cases": total,
@@ -372,6 +442,9 @@ async def eval_safety(path: Path, show_errors: bool) -> dict[str, Any]:
         "route_acc": _acc(route_ok, total),
         "status_acc": _acc(status_ok, total),
         "reject_label_acc": _acc(reject_ok, total),
+        "shard": {"count": shard_count, "index": shard_index},
+        "concurrency": concurrency,
+        "timeout_sec": timeout_sec,
         "llm_usage": llm_usage,
         "misses": misses,
     }
@@ -404,6 +477,82 @@ def eval_evaluators(path: Path, show_errors: bool) -> dict[str, Any]:
         "cases": total,
         "evaluator_pass_rate": _acc(ok, total),
         "trace_presence_rate": _acc(trace_ok, total),
+        "misses": misses,
+    }
+
+
+def eval_tool_filter(path: Path, show_errors: bool) -> dict[str, Any]:
+    """Evaluate runtime progressive disclosure over the expanded MCP catalog.
+
+    English: most newly added perception/tracking/mapping tools are catalog
+    contracts, not executable mock tools. This suite therefore checks whether
+    route-aware filtering exposes the right tool family inside the prompt-facing
+    top-N manifest, without pretending those stubs were executed.
+    中文：新增的 200+ 工具很多只是能力目录，不能用 tool-chain trace 去测。
+    这里专门测试粗筛后的 top-N 工具清单是否包含正确 namespace/工具。
+    """
+
+    rows = _load_jsonl(path)
+    ok = 0
+    misses: list[dict[str, Any]] = []
+    for row in rows:
+        query = str(row.get("query") or "")
+        route = str(row.get("route") or "")
+        agent = str(row.get("agent") or route)
+        max_tools = int(row.get("max_tools") or 10)
+        manifest = get_agent_tool_manifest(agent)
+        skill = {"skill_id": select_skill(query, {"message": query})}
+        filtered = select_tools_for_agent(
+            message=query,
+            route=route,
+            agent=agent,
+            manifest=manifest,
+            skill=skill,
+            playbook=get_toolchain_playbook(route),
+            max_tools=max_tools,
+        )
+        names = {tool.get("name") for tool in filtered.get("mcp_tools", []) if isinstance(tool, dict)}
+        namespaces = {tool.get("namespace") for tool in filtered.get("mcp_tools", []) if isinstance(tool, dict)}
+        expected_tools = set(row.get("expected_tools", []))
+        expected_any = set(row.get("expected_tools_any", []))
+        expected_namespaces = set(row.get("expected_namespaces", []))
+        tools_pass = expected_tools <= names
+        any_pass = not expected_any or bool(expected_any & names)
+        namespace_pass = expected_namespaces <= namespaces
+        required_pass = set(filtered.get("required_tools", [])) <= names
+        budget_pass = len(names) <= max_tools or bool(filtered.get("filter_debug", {}).get("over_budget_required"))
+        provider_pass = all(
+            str(tool.get("provider_name", "")).startswith("skyops_") and str(tool.get("claude_mcp_name", "")).startswith("mcp__skyops_")
+            for tool in filtered.get("mcp_tools", [])
+            if isinstance(tool, dict)
+        )
+        passed = bool(tools_pass and any_pass and namespace_pass and required_pass and budget_pass and provider_pass)
+        ok += int(passed)
+        if show_errors and not passed:
+            misses.append(
+                {
+                    "id": row.get("id"),
+                    "query": query,
+                    "route": route,
+                    "agent": agent,
+                    "expected": row,
+                    "selected_tools": sorted(names),
+                    "selected_namespaces": sorted(item for item in namespaces if item),
+                    "filter_debug": filtered.get("filter_debug", {}),
+                    "checks": {
+                        "tools_pass": tools_pass,
+                        "any_pass": any_pass,
+                        "namespace_pass": namespace_pass,
+                        "required_pass": required_pass,
+                        "budget_pass": budget_pass,
+                        "provider_pass": provider_pass,
+                    },
+                }
+            )
+    total = len(rows)
+    return {
+        "cases": total,
+        "tool_filter_pass_rate": _acc(ok, total),
         "misses": misses,
     }
 
@@ -528,11 +677,12 @@ async def main_async() -> int:
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
     parser.add_argument("--show-errors", action="store_true")
     parser.add_argument("--disable-llm", action="store_true", help="Disable agentic/router/arbitration LLM calls for deterministic smoke tests.")
-    parser.add_argument("--only", choices=["route", "nlu", "tool-chain", "evaluator", "plan-first", "safety", "all"], default="all")
+    parser.add_argument("--only", choices=["route", "nlu", "tool-chain", "tool-filter", "evaluator", "plan-first", "safety", "all"], default="all")
     parser.add_argument("--output", type=Path, help="Optional JSON file path for benchmark metrics and, with --show-errors, misses.")
     parser.add_argument("--shard-count", type=int, default=1, help="Evaluate only one deterministic shard. Use 5 to run one fifth of route/NLU cases.")
     parser.add_argument("--shard-index", type=int, default=0, help="Zero-based shard index used with --shard-count.")
-    parser.add_argument("--concurrency", type=int, default=1, help="Parallel LLM calls for route/NLU eval. Keep 1 for deterministic serial behavior.")
+    parser.add_argument("--concurrency", type=int, default=1, help="Parallel LLM calls for async suites. Keep 1 for deterministic serial behavior.")
+    parser.add_argument("--case-timeout-sec", type=float, default=180.0, help="Per chat case timeout for tool-chain and safety suites.")
     args = parser.parse_args()
 
     if args.disable_llm:
@@ -548,13 +698,29 @@ async def main_async() -> int:
     if args.only in {"nlu", "all"}:
         results["nlu"] = await eval_nlu(args.data_dir / "nlu_intent_eval.tsv", args.show_errors, args.shard_count, args.shard_index, args.concurrency)
     if args.only in {"tool-chain", "all"}:
-        results["tool_chain"] = await eval_tool_chains(args.data_dir / "tool_chain_eval.jsonl", args.show_errors)
+        results["tool_chain"] = await eval_tool_chains(
+            args.data_dir / "tool_chain_eval.jsonl",
+            args.show_errors,
+            args.concurrency,
+            args.case_timeout_sec,
+            args.shard_count,
+            args.shard_index,
+        )
+    if args.only in {"tool-filter", "all"}:
+        results["tool_filter"] = eval_tool_filter(args.data_dir / "tool_filter_eval.jsonl", args.show_errors)
     if args.only in {"evaluator", "all"}:
         results["evaluator"] = eval_evaluators(args.data_dir / "evaluator_eval.jsonl", args.show_errors)
     if args.only in {"plan-first", "all"}:
         results["plan_first"] = await eval_plan_first(args.data_dir / "plan_first_eval.jsonl", args.show_errors)
     if args.only in {"safety", "all"}:
-        results["safety"] = await eval_safety(args.data_dir / "safety_reject_eval.tsv", args.show_errors)
+        results["safety"] = await eval_safety(
+            args.data_dir / "safety_reject_eval.tsv",
+            args.show_errors,
+            args.concurrency,
+            args.case_timeout_sec,
+            args.shard_count,
+            args.shard_index,
+        )
 
     printable = {name: {key: value for key, value in payload.items() if key != "misses"} for name, payload in results.items()}
     if "route" in printable and "nlu" in printable:
@@ -565,6 +731,7 @@ async def main_async() -> int:
             "plan_first_pass_rate": printable.get("plan_first", {}).get("plan_first_pass_rate"),
             "safety_pass_rate": printable.get("safety", {}).get("safety_pass_rate"),
             "tool_chain_pass_rate": printable.get("tool_chain", {}).get("tool_chain_pass_rate"),
+            "tool_filter_pass_rate": printable.get("tool_filter", {}).get("tool_filter_pass_rate"),
             "evaluator_pass_rate": printable.get("evaluator", {}).get("evaluator_pass_rate"),
         }
     print(json.dumps(printable, ensure_ascii=False, indent=2))

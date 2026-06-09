@@ -1,5 +1,18 @@
 ﻿# -*- coding: utf-8 -*-
-"""OpenAI-compatible LLM helpers for final SkyOps responses."""
+"""OpenAI-compatible LLM helpers for final SkyOps responses.
+
+English interview note:
+- Routing, tool execution, approvals, and blocking decisions are already done
+  before this module runs.
+- This module only turns structured results into a concise user-facing answer.
+- If NLG fails, SkyOps returns the deterministic fallback message from the
+  orchestrator, so safety behavior is not dependent on model availability.
+
+中文说明：
+- 这里不是决策层，只负责把结构化结果组织成用户可读回复。
+- 路由、工具调用、审批、阻断都已经在前面完成。
+- LLM 失败时返回确定性 fallback，不影响安全边界。
+"""
 
 from __future__ import annotations
 
@@ -20,11 +33,14 @@ logger = logging.getLogger("skyops.llm_nlg")
 
 
 def _candidate_endpoints(base_url: str) -> list[str]:
+    """Normalize a configured OpenAI-compatible base URL to chat completions."""
+
     return [chat_completions_endpoint(base_url)]
 
 
-
 def _build_nlg_body(query: str, tool_response: dict[str, Any], *, stream: bool) -> dict[str, Any]:
+    """Build the final-response prompt from the user query and tool result."""
+
     settings = load_settings()
     prompt = NLG_PROMPT_TEMPLATE.format(
         safety_boundary=SKYOPS_SAFETY_BOUNDARY,
@@ -43,6 +59,8 @@ def _build_nlg_body(query: str, tool_response: dict[str, Any], *, stream: bool) 
 
 
 def _extract_stream_delta(payload: dict[str, Any]) -> str:
+    """Extract a text token from a streaming or non-streaming response shape."""
+
     choices = payload.get("choices") or []
     if not choices:
         return ""

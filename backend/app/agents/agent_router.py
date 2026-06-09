@@ -50,13 +50,13 @@ ROUTE_DESCRIPTIONS: dict[AgentRouteName, str] = {
 }
 
 RULE_KEYWORDS: dict[AgentRouteName, list[str]] = {
-    "mission_planning": ["创建任务", "新建任务", "任务规划", "航线", "航点", "规划航线", "设置航线", "飞行高度", "巡逻航线", "qgc计划", "qgc plan", ".plan", "mission", "route", "waypoint", "inspection plan"],
-    "preflight_check": ["飞前", "起飞前", "安全检查", "飞前清单", "适飞", "能不能飞", "适合执行任务", "准备完成", "准备就绪", "是否准备", "rtk", "payload", "载荷", "preflight"],
-    "flight_monitor": ["遥测", "电量", "图传", "链路", "风速", "高度", "距离", "航点进度", "任务执行进度", "当前航点", "gps状态", "battery", "telemetry", "wind"],
-    "incident_response": ["异常", "告警", "低电量", "失联", "弱gps", "gps信号弱", "rtk丢失", "偏航", "返航建议", "处置", "处置建议", "处置方案", "是否建议返航", "是否需要返航", "需要采取", "incident", "alarm", "lost link"],
-    "data_analysis": ["识别", "检测", "缺陷", "热斑", "遮挡", "图片", "照片", "媒体", "温升", "发现的问题", "defect", "hotspot", "analysis", "detect"],
-    "report": ["报告", "导出报告", "生成报告", "整理成报告", "任务摘要", "飞行任务摘要", "高风险发现", "总结", "日报", "报表", "report", "summary"],
-    "fleet_dispatch": ["机队", "调度", "分配", "分区域", "可用无人机", "选择执行任务", "安排两架", "两架无人机", "机场", "机库", "dock", "fleet", "dispatch", "schedule"],
+    "mission_planning": ["创建任务", "新建任务", "任务规划", "航线", "航点", "规划航线", "设置航线", "飞行高度", "巡逻航线", "qgc计划", "qgc plan", ".plan", "测绘航线", "建图航线", "覆盖扫描", "航测", "mission", "route", "waypoint", "inspection plan"],
+    "preflight_check": ["飞前", "起飞前", "安全检查", "飞前清单", "适飞", "能不能飞", "适合执行任务", "准备完成", "准备就绪", "是否准备", "rtk", "payload", "载荷", "健康检查", "自检", "preflight"],
+    "flight_monitor": ["遥测", "电量", "图传", "链路", "风速", "高度", "距离", "航点进度", "任务执行进度", "当前航点", "gps状态", "跟踪目标", "目标跟踪", "感知状态", "避障状态", "定位健康", "健康状态", "battery", "telemetry", "wind"],
+    "incident_response": ["异常", "告警", "低电量", "失联", "弱gps", "gps信号弱", "rtk丢失", "偏航", "定位漂移", "能量不足", "返航建议", "处置", "处置建议", "处置方案", "应急方案", "是否建议返航", "是否需要返航", "需要采取", "目标丢失", "跟踪丢失", "incident", "alarm", "lost link"],
+    "data_analysis": ["识别", "检测", "缺陷", "热斑", "遮挡", "图片", "照片", "媒体", "温升", "发现的问题", "目标识别", "目标检测", "车辆识别", "人员识别", "分割", "分类", "defect", "hotspot", "analysis", "detect"],
+    "report": ["报告", "导出报告", "生成报告", "整理成报告", "任务摘要", "飞行任务摘要", "高风险发现", "总结", "日报", "报表", "识别结果报告", "建图报告", "report", "summary"],
+    "fleet_dispatch": ["机队", "调度", "分配", "分区域", "分区巡检", "分派", "可用无人机", "选择执行任务", "安排两架", "两架无人机", "机场", "机库", "dock", "fleet", "dispatch", "schedule", "多机协同", "多机覆盖", "任务分派"],
     "direct_drone_command": ["起飞", "降落", "悬停", "返航", "拍照", "拍一张", "录像", "云台", "变焦", "拉近", "拉远", "放大", "缩小", "相机", "上升", "下降", "左转", "右转", "急停", "开始巡航", "执行返航", "申请返航", "takeoff", "land", "return home"],
     "general_chat": ["帮助", "说明", "怎么用", "介绍", "教程", "流程", "什么意思", "是什么", "有什么区别", "为什么", "怎么设置", "如何设置", "需要检查什么", "help"],
 }
@@ -166,7 +166,18 @@ class AgentRouteDecision:
 
 
 class AgentRouter:
-    """Rule-first specialist-agent router with optional LLM enhancement."""
+    """Rule-first specialist-agent router with optional LLM enhancement.
+
+    English interview note:
+    - Rules are the source of truth for high-confidence and safety-sensitive
+      routing, so behavior is explainable and testable.
+    - The LLM can help with ambiguous low-confidence requests, but it cannot
+      move direct drone commands away from the ActionRouter safety boundary.
+
+    中文说明：
+    - 高置信度和安全敏感路由优先使用规则，保证可解释、可测试。
+    - LLM 只作为低置信度增强信号，不能绕过直接无人机指令的安全边界。
+    """
 
     def route(self, message: str, context: dict[str, Any] | None = None) -> AgentRouteDecision:
         """Route an operator message using high-confidence rules or LLM arbitration/routing.
@@ -312,12 +323,24 @@ class AgentRouter:
                 rule_scores=scores,
             )
 
-        if any(word in message for word in ["链路", "GPS", "gps", "低电量", "电量低", "RTK"]) and any(word in message for word in ["是否需要", "判断", "建议"]) and any(word in message for word in ["返航", "审批", "处置"]):
+        if any(word in message for word in ["链路", "GPS", "gps", "低电量", "电量低", "RTK", "定位漂移", "能量不足", "目标跟踪", "跟踪丢失"]) and any(word in message for word in ["是否需要", "判断", "建议", "生成", "给"]) and any(word in message for word in ["返航", "审批", "处置", "应急"]):
             scores["incident_response"] = max(scores.get("incident_response", 0), 4)
             return AgentRouteDecision(
                 route="incident_response",
                 confidence=0.92,
                 reason="Rule routing treated abnormal-state return/approval assessment as incident response.",
+                source="rules",
+                rule_scores=scores,
+            )
+
+        if any(word in message for word in ["多机覆盖", "分区巡检", "任务分派", "分派计划"]) or (
+            any(word in message for word in ["安排", "根据"]) and any(word in message for word in ["无人机", "机队"]) and any(word in message for word in ["分区域", "分区", "多个任务"])
+        ):
+            scores["fleet_dispatch"] = max(scores.get("fleet_dispatch", 0), 4)
+            return AgentRouteDecision(
+                route="fleet_dispatch",
+                confidence=0.9,
+                reason="Rule routing treated multi-drone assignment wording as fleet dispatch.",
                 source="rules",
                 rule_scores=scores,
             )
@@ -333,7 +356,7 @@ class AgentRouter:
             )
 
         direct_action_words = ["马上", "立即", "执行", "申请", "降落", "急停", "拍照", "拍一张", "开始录像", "停止录像", "录像", "悬停", "开始巡航", "上升", "下降", "左转", "右转", "拉近", "拉远", "相机", "云台"]
-        direct_exclusions = ["起飞前", "起飞条件", "返航点", "建议返航", "是否建议返航", "是否需要返航", "返航审批", "拍照动作", "带拍照", "拍照间隔", "怎么", "如何", "判断"]
+        direct_exclusions = ["起飞前", "起飞条件", "返航点", "建议返航", "是否建议返航", "是否需要返航", "返航审批", "拍照动作", "带拍照", "拍照间隔", "链路下降", "质量下降", "怎么", "如何", "判断"]
         direct_is_explicit_return_home = any(word in message for word in ["马上返航", "立即返航", "执行返航", "申请返航", "返航审批", "一键返航"])
         direct_is_explicit_takeoff = any(word in message for word in ["申请起飞", "起飞执行", "立即起飞", "马上起飞"])
         if scores.get("direct_drone_command", 0) > 0 and (

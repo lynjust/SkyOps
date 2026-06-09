@@ -10,8 +10,10 @@ from typing import Any
 from app.agents.agent_router import AgentRouteDecision
 from app.config import load_settings
 from app.llm_client import chat_completion, parse_json_content
+from app.llm_tools.skills.toolchain_playbooks import get_toolchain_playbook
+from app.llm_tools.tool_filter import filter_agent_cards_for_planner
 from app.orchestration.agent_protocol import list_agent_cards
-from app.orchestration.task_graph import TaskGraph, TaskNode
+from app.orchestration.task_graph import TaskGraph, TaskNode, plan_task_graph
 from app.prompts.skyops_prompts import MAIN_DAG_PLANNER_PROMPT
 
 logger = logging.getLogger("skyops.route_taskgraph_planner")
@@ -24,11 +26,17 @@ def plan_task_graph_with_llm(message: str, context: dict[str, Any], route_decisi
     if not settings.agentic.llm_dag_planner_enabled or not settings.llm.api_key or not settings.llm.base_url:
         return None, {"used": False, "reason": "disabled_or_not_configured"}
 
+    filtered_agent_cards = filter_agent_cards_for_planner(
+        message=message,
+        route=route_decision.route,
+        agent_cards=list_agent_cards(),
+    )
     payload = {
         "rewritten_message": message,
         "context": context,
         "route_decision": route_decision.model_dump(),
-        "agent_cards": list_agent_cards(),
+        "agent_cards": filtered_agent_cards,
+        "route_playbook": _playbook_payload(route_decision.route),
     }
     started = time.time()
     result = chat_completion(
@@ -48,7 +56,23 @@ def plan_task_graph_with_llm(message: str, context: dict[str, Any], route_decisi
         return None, {"used": False, "reason": parse_error or "empty_json", "cost_ms": round((time.time() - started) * 1000, 2)}
     try:
         graph = _parse_graph(parsed, route_decision.route)
-        return graph, {"used": True, "cost_ms": result.cost_ms, "graph_id": graph.graph_id}
+        valid, reason = _validate_against_playbook(route_decision, graph)
+        if not valid:
+            fallback = plan_task_graph(route_decision)
+            return fallback, {
+                "used": True,
+                "cost_ms": result.cost_ms,
+                "graph_id": fallback.graph_id,
+                "fallback": "route_playbook",
+                "reason": reason,
+                "tool_filter": _planner_tool_filter_debug(filtered_agent_cards),
+            }
+        return graph, {
+            "used": True,
+            "cost_ms": result.cost_ms,
+            "graph_id": graph.graph_id,
+            "tool_filter": _planner_tool_filter_debug(filtered_agent_cards),
+        }
     except ValueError as exc:
         logger.warning("LLM Route-specific TaskGraph Planner failed: %s", exc)
         return None, {"used": False, "reason": str(exc), "cost_ms": round((time.time() - started) * 1000, 2)}
@@ -90,3 +114,50 @@ def _parse_graph(payload: dict[str, Any], route: str) -> TaskGraph:
         mode="simple_dag" if len(nodes) > 1 else "single_agent",
         failure_policy=str(payload.get("failure_policy") or "fail_fast"),  # type: ignore[arg-type]
     )
+
+
+def _playbook_payload(route: str) -> dict[str, Any] | None:
+    playbook = get_toolchain_playbook(route)
+    return playbook.model_dump() if playbook else None
+
+
+def _planner_tool_filter_debug(agent_cards: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Expose compact planner-side tool filtering diagnostics."""
+
+    debug: dict[str, Any] = {}
+    for name, card in agent_cards.items():
+        manifest = card.get("tool_manifest") if isinstance(card.get("tool_manifest"), dict) else {}
+        debug[name] = {
+            "selected_count": len(manifest.get("mcp_tools", [])) if isinstance(manifest.get("mcp_tools"), list) else 0,
+            "required_tools": manifest.get("required_tools", []),
+            "dropped_tools_count": manifest.get("dropped_tools_count", 0),
+            "filter_debug": manifest.get("filter_debug", {}),
+        }
+    return debug
+
+
+def _validate_against_playbook(route_decision: AgentRouteDecision, graph: TaskGraph) -> tuple[bool, str | None]:
+    """Keep LLM DAGs inside stable route-level tool-chain contracts.
+
+    English: for known operational routes, the LLM planner is advisory. It may
+    reorder optional nodes, but it cannot drop the required primary agent or
+    rename stable artifacts because downstream evaluators, dashboards, and
+    memory slots depend on those artifact keys.
+    中文：对已知业务路由，LLM DAG 只能做辅助规划，不能删除必需节点或改名
+    artifact，否则 MCP tool trace 和下游面板都会不稳定。
+    """
+
+    playbook = get_toolchain_playbook(route_decision.route)
+    if playbook is None:
+        return True, None
+    agents = {node.agent for node in graph.nodes}
+    if not agents.issubset(playbook.allowed_agents):
+        return False, f"llm_graph_has_agents_outside_playbook:{sorted(agents - playbook.allowed_agents)}"
+    output_artifacts = {artifact for node in graph.nodes for artifact in node.output_artifacts}
+    missing_artifacts = playbook.required_artifacts - output_artifacts
+    if missing_artifacts:
+        return False, f"llm_graph_missing_required_artifacts:{sorted(missing_artifacts)}"
+    for contract in playbook.nodes:
+        if contract.artifacts and contract.agent not in agents:
+            return False, f"llm_graph_missing_required_agent:{contract.agent}"
+    return True, None

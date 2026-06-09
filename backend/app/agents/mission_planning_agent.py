@@ -1,8 +1,19 @@
-"""
-SkyOps detailed comment: Defines the mission-planning specialist agent. The
-agent converts a natural-language operator request into a draft mission task and
-route plan, then asks the MCP safety tool to evaluate risk before anything can
-be promoted to a formal mission.
+"""Mission-planning specialist agent.
+
+English interview note:
+- This agent converts an operator request into a draft mission task, survey
+  grid, camera/gimbal actions, geofence, rally points, validation, and QGC
+  ``.plan`` JSON.
+- It is "plan-first": produce reviewable artifacts before any upload or
+  execution. The MVP never uploads the QGC plan to a real aircraft.
+- Every drone-facing operation goes through mock MCP tools, keeping a clean
+  adapter boundary for future MAVLink/QGC integration.
+
+中文说明：
+- 该 Agent 负责把自然语言任务转成任务草案、航线网格、相机/云台动作、地理围栏、
+  rally point、校验结果和 QGC plan 草案。
+- 当前是 plan-first 设计：先生成可复核草案，不上传、不执行。
+- 所有无人机相关能力都通过 Mock MCP，未来可替换成真实适配器。
 """
 
 from __future__ import annotations
@@ -18,11 +29,13 @@ from app.repositories.in_memory import mission_repo
 
 
 class MissionPlanningAgent(BaseAgent):
-    """Creates route drafts only; it never uploads routes to a real drone."""
+    """Create route drafts only; never upload routes to a real drone."""
 
     name = "mission_planning_agent"
 
     async def run(self, context: dict[str, Any]) -> dict[str, Any]:
+        """Build a reviewable mission-plan artifact from operator context."""
+
         message = context.get("message", "")
 
         # Accept either Chinese "80米" or English "80m" style altitude mentions.

@@ -195,6 +195,8 @@ CANONICAL_TOOLS: dict[str, CanonicalTool] = {
     "maps.weather": CanonicalTool("maps.weather", "查询天气和适飞环境。", ["safety_agent", "mission_agent"], PermissionLevel.L0_READ, "mock_execute", "Environment_Query_Weather", "maps.weather", ["location", "time"]),
     "maps.no_fly_zone": CanonicalTool("maps.no_fly_zone", "检查禁飞区或空域风险。", ["safety_agent", "mission_agent"], PermissionLevel.L1_ANALYSIS, "mock_execute", "Environment_Check_NoFlyZone", "safety.maps_check_no_fly_zone", ["location"]),
     "vehicle.state": CanonicalTool("vehicle.state", "读取无人机状态、电量、GPS、信号和遥测。", ["safety_agent", "command_agent", "mission_agent"], PermissionLevel.L0_READ, "mock_execute", "Query_Flight_Status", "drone.get_vehicle_state"),
+    "vehicle.telemetry": CanonicalTool("vehicle.telemetry", "读取当前飞行遥测快照，用于监控和风险判断。", ["safety_agent"], PermissionLevel.L0_READ, "mock_execute", None, "drone.get_realtime_telemetry"),
+    "payload.status": CanonicalTool("payload.status", "读取载荷状态，用于飞前检查。", ["safety_agent"], PermissionLevel.L0_READ, "mock_execute", None, "drone.get_payload_status"),
     "unknown": CanonicalTool("unknown", "未知或不支持意图。", ["command_agent"], PermissionLevel.L5_FORBIDDEN, "blocked", "Unknown", None),
 }
 
@@ -452,7 +454,63 @@ def list_canonical_tools() -> list[dict[str, Any]]:
 def canonical_tools_for_agent(agent_group: str) -> list[CanonicalTool]:
     """Return canonical tools visible to one compressed agent group."""
 
-    return [tool for tool in CANONICAL_TOOLS.values() if agent_group in tool.agent_groups]
+    static_tools = [tool for tool in CANONICAL_TOOLS.values() if agent_group in tool.agent_groups]
+    return [*static_tools, *_extended_catalog_tools_for_agent(agent_group)]
+
+
+def _extended_catalog_tools_for_agent(agent_group: str) -> list[CanonicalTool]:
+    """Expose large MCP tool families through route-scoped agent manifests.
+
+    English: the expanded ~200-tool catalog is intentionally projected by
+    category, so each specialist sees only relevant tools. These entries are
+    stub/mock adapter contracts, not real drone control.
+    中文：扩展工具目录按类别渐进披露给不同 Agent，避免所有工具一次性塞给
+    LLM；这些工具只是 stub/mock 能力契约，不会绕过安全边界。
+    """
+
+    category_agents: dict[str, list[str]] = {
+        "perception": ["inspection_agent", "safety_agent"],
+        "tracking": ["safety_agent", "mission_agent"],
+        "planning": ["mission_agent", "safety_agent"],
+        "mapping": ["mission_agent", "inspection_agent"],
+        "navigation": ["safety_agent", "mission_agent"],
+        "payload": ["safety_agent", "inspection_agent", "command_agent"],
+        "operations": ["mission_agent", "report_agent", "safety_agent"],
+        "diagnostics": ["safety_agent", "report_agent"],
+        "logs": ["report_agent", "safety_agent"],
+    }
+    tools: list[CanonicalTool] = []
+    for descriptor in TOOL_DESCRIPTORS.values():
+        agent_groups = category_agents.get(descriptor.category)
+        if not agent_groups or agent_group not in agent_groups:
+            continue
+        canonical_name = f"mcp.{descriptor.name}"
+        if canonical_name in CANONICAL_TOOLS:
+            continue
+        if any(tool.mcp_tool == descriptor.name for tool in CANONICAL_TOOLS.values()):
+            continue
+        execution_mode: ExecutionMode = "approval_required" if descriptor.permission_level in {PermissionLevel.L3_BUSINESS_WRITE, PermissionLevel.L4_SAFETY_CRITICAL} else "mock_execute"
+        if descriptor.permission_level == PermissionLevel.L5_FORBIDDEN:
+            execution_mode = "blocked"
+        tools.append(
+            CanonicalTool(
+                canonical_name,
+                descriptor.description,
+                agent_groups,
+                descriptor.permission_level,
+                execution_mode,
+                None,
+                descriptor.name,
+                [],
+                {},
+                [],
+                [],
+                ["Expanded catalog entry; use through MCPGateway only."],
+                STANDARD_FAILURE_SCHEMA,
+                "stub_or_future_adapter",
+            )
+        )
+    return tools
 
 
 def function_to_mcp_mapping() -> dict[str, str]:

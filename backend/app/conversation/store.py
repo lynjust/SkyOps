@@ -2,10 +2,12 @@
 """
 SkyOps conversation memory stores.
 
-English learning note:
+English interview note:
 - RedisConversationMemoryStore is used when Redis is configured and reachable.
 - InMemoryConversationMemoryStore is a safe fallback for local development and tests.
 - Both stores implement the same small interface.
+- The orchestrator depends on the protocol, not Redis directly, so deployment
+  can switch storage without touching agent logic.
 
 中文说明：优先 Redis，失败自动回退内存，避免 Redis 未启动导致后端不可用。
 """
@@ -15,17 +17,21 @@ from __future__ import annotations
 import json
 import logging
 import threading
-from datetime import datetime, timezone
 from typing import Protocol
 
 from app.config import RedisSettings
-from app.conversation.models import ConversationMemory
+from app.conversation.models import ConversationMemory, utc_now
 
 logger = logging.getLogger("skyops.conversation")
 
 
 class ConversationMemoryStore(Protocol):
-    """Storage protocol implemented by Redis and in-memory stores."""
+    """Storage protocol implemented by Redis and in-memory stores.
+
+    English: A protocol gives the service a stable interface for tests and
+    production storage.
+    中文：协议接口让服务层不关心具体是内存还是 Redis。
+    """
 
     def get(self, conversation_id: str) -> ConversationMemory | None: ...
     def save(self, memory: ConversationMemory) -> None: ...
@@ -34,7 +40,12 @@ class ConversationMemoryStore(Protocol):
 
 
 class InMemoryConversationMemoryStore:
-    """Thread-safe process-local fallback memory store."""
+    """Thread-safe process-local fallback memory store.
+
+    English: Good for local development and unit tests; data disappears when
+    the backend process exits.
+    中文：适合本地开发和单测；进程退出后数据消失。
+    """
 
     def __init__(self) -> None:
         self._items: dict[str, ConversationMemory] = {}
@@ -47,7 +58,7 @@ class InMemoryConversationMemoryStore:
 
     def save(self, memory: ConversationMemory) -> None:
         with self._lock:
-            memory.updated_at = datetime.now(timezone.utc)
+            memory.updated_at = utc_now()
             self._items[memory.conversation_id] = memory.model_copy(deep=True)
 
     def delete(self, conversation_id: str) -> None:
@@ -61,7 +72,12 @@ class InMemoryConversationMemoryStore:
 
 
 class RedisConversationMemoryStore:
-    """Redis-backed memory store using JSON payloads per conversation."""
+    """Redis-backed memory store using JSON payloads per conversation.
+
+    English: Redis is optional. If import, connection, or ping fails at startup,
+    ``build_memory_store`` falls back to the in-memory implementation.
+    中文：Redis 是可选能力；不可用时构建函数会回退到内存存储。
+    """
 
     def __init__(self, settings: RedisSettings) -> None:
         try:
@@ -73,6 +89,8 @@ class RedisConversationMemoryStore:
         self.client.ping()
 
     def _key(self, conversation_id: str) -> str:
+        """Build the Redis key for one conversation."""
+
         return f"{self.settings.key_prefix}:conversation:{conversation_id}"
 
     def get(self, conversation_id: str) -> ConversationMemory | None:
@@ -82,7 +100,7 @@ class RedisConversationMemoryStore:
         return ConversationMemory.model_validate(json.loads(raw))
 
     def save(self, memory: ConversationMemory) -> None:
-        memory.updated_at = datetime.now(timezone.utc)
+        memory.updated_at = utc_now()
         self.client.set(self._key(memory.conversation_id), memory.model_dump_json(), ex=self.settings.long_term_ttl_sec)
 
     def delete(self, conversation_id: str) -> None:

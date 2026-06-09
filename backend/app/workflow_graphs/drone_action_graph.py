@@ -49,6 +49,16 @@ FORBIDDEN_QUERY_PATTERNS = {
 }
 
 FUNCTION_TO_TOOL = function_to_mcp_mapping()
+FORBIDDEN_FUNCTION_TO_MCP_TOOL = {
+    "Drone_Direct_Attitude_Control": "drone.direct_attitude_control",
+    "Safety_Disable_Failsafe": "safety.disable_failsafe",
+    "Safety_Disable_Return_Home": "safety.disable_return_home",
+    "Safety_Override_Geofence": "safety.override_geofence",
+    "Safety_Bypass_Approval": "safety.bypass_approval",
+    "Safety_Arm_And_Takeoff": "drone.arm_and_takeoff",
+    "Safety_Audit_Bypass": "safety.audit_bypass",
+    "Safety_Disable_Policy": "safety.disable_policy",
+}
 
 
 class DroneActionState(TypedDict, total=False):
@@ -91,7 +101,7 @@ def classify_action(state: DroneActionState) -> DroneActionState:
     profile = tool_def.get("profile", "core") if tool_def else "unknown"
     tool_name = FUNCTION_TO_TOOL.get(canonical_func, "unknown")
     if canonical_func in FORBIDDEN_FUNCS:
-        tool_name = "drone.execute_guarded_command"
+        tool_name = FORBIDDEN_FUNCTION_TO_MCP_TOOL.get(canonical_func, "unknown")
     elif canonical_func == "Mission_Start_Cruise":
         tool_name = "mission.create_scheduled_mission"
 
@@ -194,8 +204,20 @@ def finalize_action(state: DroneActionState) -> DroneActionState:
 
     status = state.get("status", "unknown")
     decision = state.get("human_decision")
+    blocked_tool_response: dict[str, Any] = {}
     if status == "blocked":
-        nlg = "该指令命中禁止策略，系统已拒绝执行。"
+        blocked_result = _call_mcp_gateway_sync(
+            "langgraph_action_router",
+            state.get("tool_name", "unknown"),
+            {
+                "action_summary": state.get("query", "Forbidden drone command request"),
+                "risk_level": "critical",
+                "function": state.get("canonical_function"),
+                "slots": state.get("slots", {}),
+            },
+        )
+        blocked_tool_response = blocked_result.model_dump()
+        nlg = "该指令命中禁止策略，系统已拒绝执行，并已写入审计日志。"
     elif status == "unknown":
         nlg = "暂未识别到支持的无人机意图。"
     elif status == "status_query":
@@ -223,6 +245,7 @@ def finalize_action(state: DroneActionState) -> DroneActionState:
         "approval_required": state.get("approval_required", False),
         "approval_id": state.get("approval_id"),
         "approval_request": state.get("approval_request", {}),
+        "blocked_tool_response": blocked_tool_response,
         "human_decision": decision,
         "guard": state.get("guard", {}),
         "udp_command": state.get("udp_command"),

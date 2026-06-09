@@ -1,7 +1,7 @@
 """
 SkyOps detailed comment: Public exports for the post-NLU action routing layer.
 
-中文说明：新代码请使用 ActionRouter；旧 DMFactory 仅作为兼容别名保留。
+中文说明：NLU 后的动作路由统一使用 ActionRouter，不再保留旧 DMFactory 兼容层。
 """
 
 from app.action_router.router import ActionRouter, route_drone_action
