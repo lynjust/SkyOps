@@ -81,7 +81,9 @@ def test_route_tool_filter_keeps_required_tools_and_limits_prompt_manifest() -> 
     assert {"drone.get_realtime_telemetry", "safety.detect_flight_risk"} <= names
     assert len(filtered["mcp_tools"]) <= 10
     assert filtered["dropped_tools_count"] > 0
-    assert filtered["filter_debug"]["strategy"] == "route_playbook_namespace_keyword_bm25"
+    assert filtered["filter_debug"]["strategy"] == "manifest_rule_prefilter_query_tool_scorer"
+    assert filtered["filter_debug"]["scorer"]["input_fields"] == ["rewritten_query", "route", "agent", "tool_name", "tool_desc"]
+    assert filtered["filter_debug"]["scorer"]["prefiltered_count"] <= filtered["filter_debug"]["scorer"]["candidate_limit"]
 
 
 def test_route_tool_filter_preserves_required_tools_even_when_over_budget() -> None:

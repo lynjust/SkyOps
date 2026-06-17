@@ -150,8 +150,8 @@ def build_prompt_chain_trace(
             output_artifacts=["arbitration_label"],
             gate=PromptGate(
                 name="label_gate",
-                status="pass" if arbitration_label in {"A", "B", "C", "D"} else "pending",
-                rule="label must be one of A/B/C/D; only A enters specialist execution.",
+                status="pass" if arbitration_label in {"OPERATE", "CHAT"} else "pending",
+                rule="label must be one of OPERATE/CHAT; only OPERATE enters specialist execution.",
                 message=f"Arbitration label: {arbitration_label or 'pending'}.",
             ),
             status="completed" if arbitration_label else "pending",

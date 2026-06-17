@@ -21,6 +21,12 @@ def test_agent_router_routes_direct_command_to_action_boundary() -> None:
     assert decision.route == "direct_drone_command"
 
 
+def test_agent_router_keeps_safety_help_out_of_action_boundary() -> None:
+    decision = AgentRouter().route("为什么不能关闭失控保护", {})
+    assert decision.route == "general_chat"
+    assert decision.arbitration_label == "CHAT"
+
+
 def test_agent_router_routes_boundary_regressions() -> None:
     examples = {
         "检查机场和无人机是否准备完成": "preflight_check",
@@ -37,6 +43,16 @@ async def test_orchestrator_uses_agent_router_for_report() -> None:
     response = await orchestrator.handle_chat(AgentChatRequest(user_id="operator_001", message="生成本次光伏巡检报告草稿", context={}))
     assert response.structured_result["route"]["route"] == "report"
     assert response.structured_result["report"]["status"] == "draft"
+    assert response.structured_result["debug"]["intent_gate"]["intent"] == "report_or_analysis"
+
+
+@pytest.mark.asyncio
+async def test_orchestrator_short_circuits_noise_before_router() -> None:
+    response = await orchestrator.handle_chat(AgentChatRequest(user_id="operator_001", message="？？？", context={}))
+    assert response.structured_result["route"]["route"] == "general_chat"
+    assert response.structured_result["debug"]["intent_gate"]["intent"] == "noise_reject"
+    assert response.structured_result["orchestration"]["planner_debug"]["reason"] == "intent_gate_short_circuit"
+    assert "请补充" in response.message
 
 
 @pytest.mark.asyncio

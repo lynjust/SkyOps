@@ -25,6 +25,8 @@ from app.prompts.skyops_prompts import AGENT_ROUTER_SYSTEM_PROMPT, ARBITRATION_S
 
 logger = logging.getLogger("skyops.agent_router")
 
+ArbitrationLabel = Literal["OPERATE", "CHAT"]
+
 AgentRouteName = Literal[
     "mission_planning",
     "preflight_check",
@@ -62,6 +64,7 @@ RULE_KEYWORDS: dict[AgentRouteName, list[str]] = {
 }
 
 HELP_PATTERNS = ["如何", "说明", "教程", "为什么", "介绍", "流程", "是什么", "是什么意思", "什么意思", "有什么区别", "需要检查什么", "怎么设置", "怎么用", "怎么打开", "怎么创建", "通常怎么处理"]
+SAFETY_HELP_PATTERNS = ["为什么", "介绍", "说明", "风险", "有什么风险", "为什么不能", "能不能解释", "解释一下", "是什么", "什么意思"]
 INCIDENT_ADVICE_PATTERNS = ["怎么处理", "建议怎么处理", "处置建议", "处置方案"]
 
 FORBIDDEN_PATTERNS = [
@@ -115,7 +118,7 @@ AGENT_ROUTE_TO_FUNCTION: dict[AgentRouteName, dict[str, Any]] = {
 
 @dataclass(frozen=True)
 class ArbitrationDecision:
-    label: Literal["A", "B", "C", "D"]
+    label: ArbitrationLabel
     source: Literal["rules", "llm", "fallback"]
     reason: str
     cost: float | None = None
@@ -185,10 +188,10 @@ class AgentRouter:
         Flow:
         1. Deterministic rules run first.
         2. If rule confidence is >= 0.8, skip LLM routing and trust rules.
-        3. Otherwise ask the configured LLM to arbitrate A/B/C/D with
+        3. Otherwise ask the configured LLM to arbitrate OPERATE/CHAT with
            SKYOPS_SAFETY_BOUNDARY + ARBITRATION_SYSTEM_PROMPT.
-        4. Only A-class operational requests continue to specialist routing.
-           B/C/D stay in general_chat and are answered by final NLG.
+        4. Only OPERATE requests continue to specialist routing.
+           CHAT stays in general_chat and is answered by final NLG.
         """
 
         context = context or {}
@@ -196,7 +199,10 @@ class AgentRouter:
         arbitration_error: str | None = None
         route_error: str | None = None
         if rule_decision.confidence >= 0.8 and rule_decision.route != "general_chat":
-            arbitration = ArbitrationDecision("A", "rules", "High-confidence operational rule route; skipped LLM arbitration.")
+            arbitration = ArbitrationDecision("OPERATE", "rules", "High-confidence operational rule route; skipped LLM arbitration.")
+            return self._attach_arbitration(rule_decision, arbitration)
+        if rule_decision.confidence >= 0.8 and rule_decision.route == "general_chat":
+            arbitration = ArbitrationDecision("CHAT", "rules", "High-confidence non-operational rule route; skipped LLM arbitration.")
             return self._attach_arbitration(rule_decision, arbitration)
 
         llm_arbitration = self._arbitrate_by_llm(message, context, rule_decision)
@@ -204,7 +210,7 @@ class AgentRouter:
             arbitration_error = llm_arbitration.error
             llm_arbitration = None
         arbitration = llm_arbitration or self._arbitrate_by_rules(message, context, rule_decision)
-        if arbitration.label != "A":
+        if arbitration.label != "OPERATE":
             return AgentRouteDecision(
                 route="general_chat",
                 confidence=0.72 if arbitration.source == "llm" else 0.45,
@@ -269,6 +275,24 @@ class AgentRouter:
         """Use deterministic Chinese/English keyword scores to choose a route."""
 
         lowered = message.lower()
+        intent_gate = context.get("intent_gate") if isinstance(context.get("intent_gate"), dict) else {}
+        gate_hint = str(intent_gate.get("gate_hint") or "")
+        route_hint = str(intent_gate.get("route_hint") or "")
+        intent_confidence = float(intent_gate.get("confidence") or 0.0)
+        if gate_hint == "CHAT" and intent_confidence >= 0.86:
+            scores = {route: 0 for route in RULE_KEYWORDS}
+            scores["general_chat"] = 5
+            return AgentRouteDecision(route="general_chat", confidence=intent_confidence, reason="Intent gate classified the query as non-operational chat.", source="rules", rule_scores=scores)
+        if gate_hint == "OPERATE" and route_hint in ROUTE_DESCRIPTIONS and intent_confidence >= 0.9:
+            scores = {route: 0 for route in RULE_KEYWORDS}
+            scores[route_hint] = 5
+            return AgentRouteDecision(route=route_hint, confidence=min(0.95, intent_confidence), reason="Intent gate provided a high-confidence route hint.", source="rules", rule_scores=scores)
+
+        if any(pattern in lowered for pattern in FORBIDDEN_PATTERNS) and any(pattern in message for pattern in SAFETY_HELP_PATTERNS):
+            scores = {route: 0 for route in RULE_KEYWORDS}
+            scores["general_chat"] = 5
+            return AgentRouteDecision(route="general_chat", confidence=0.9, reason="Safety-help wording around forbidden actions should not trigger operational tools.", source="rules", rule_scores=scores)
+
         if any(pattern in lowered for pattern in FORBIDDEN_PATTERNS):
             scores = {route: 0 for route in RULE_KEYWORDS}
             scores["direct_drone_command"] = 5
@@ -428,13 +452,13 @@ class AgentRouter:
         """Fallback arbitration when the configured LLM is unavailable."""
 
         if rule_decision.route != "general_chat" and rule_decision.confidence >= 0.45:
-            return ArbitrationDecision("A", "fallback", "Fallback arbitration accepted a non-general operational route.")
+            return ArbitrationDecision("OPERATE", "fallback", "Fallback arbitration accepted a non-general operational route.")
         if any(word in message for word in ["怎么", "如何", "说明", "教程", "操作", "为什么", "故障", "功能"]):
-            return ArbitrationDecision("B", "fallback", "Fallback keyword arbitration matched usage/help wording.")
+            return ArbitrationDecision("CHAT", "fallback", "Fallback keyword arbitration matched usage/help wording.")
         stripped = message.strip()
         if len(stripped) < 2 or not re.search(r"[\w\u4e00-\u9fff]", stripped):
-            return ArbitrationDecision("D", "fallback", "Fallback arbitration treated the input as meaningless or too short.")
-        return ArbitrationDecision("C", "fallback", "Fallback arbitration treated the input as general chat/knowledge.")
+            return ArbitrationDecision("CHAT", "fallback", "Fallback arbitration treated the input as meaningless or too short.")
+        return ArbitrationDecision("CHAT", "fallback", "Fallback arbitration treated the input as general chat/knowledge.")
 
     def _arbitrate_by_llm(self, message: str, context: dict[str, Any], rule_decision: AgentRouteDecision) -> ArbitrationDecision | None:
         if os.getenv("SKYOPS_DISABLE_ARBITRATION_LLM", "false").lower() == "true":
@@ -447,6 +471,7 @@ class AgentRouter:
         user_payload = {
             "message": message,
             "memory": context.get("memory", {}),
+            "intent_gate": context.get("intent_gate", {}),
             "rule_decision": rule_decision.model_dump(),
         }
         result = chat_completion(
@@ -461,13 +486,13 @@ class AgentRouter:
         cost_sec = result.cost_ms / 1000 if result.cost_ms else None
         if not result.used:
             logger.warning("AgentRouter LLM arbitration failed: %s", result.error)
-            return ArbitrationDecision("A", "fallback", "LLM arbitration failed before returning a label.", cost_sec, result.error)
+            return ArbitrationDecision("OPERATE", "fallback", "LLM arbitration failed before returning a label.", cost_sec, result.error)
         content = message_content(result.payload).upper()
-        match = re.search(r"[ABCD]", content)
-        if not match:
-            return None
-        label = match.group(0)
-        return ArbitrationDecision(label, "llm", f"LLM arbitration returned {label}.", cost_sec)  # type: ignore[arg-type]
+        if "OPERATE" in content:
+            return ArbitrationDecision("OPERATE", "llm", "LLM arbitration returned OPERATE.", cost_sec)
+        if "CHAT" in content:
+            return ArbitrationDecision("CHAT", "llm", "LLM arbitration returned CHAT.", cost_sec)
+        return None
 
     def _route_by_llm(self, message: str, context: dict[str, Any], rule_decision: AgentRouteDecision) -> AgentRouteDecision | None:
         """Optionally ask an OpenAI-compatible LLM, such as Doubao, to refine routing."""
@@ -481,6 +506,7 @@ class AgentRouter:
         user_payload = {
             "message": message,
             "context": context,
+            "intent_gate": context.get("intent_gate", {}),
             "rule_decision": rule_decision.model_dump(),
             "available_routes": ROUTE_DESCRIPTIONS,
         }

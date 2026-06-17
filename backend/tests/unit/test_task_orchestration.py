@@ -5,9 +5,10 @@ from typing import Any
 import pytest
 
 from app.domain.models import AgentChatRequest
+from app.agents.agent_router import AgentRouteDecision
 from app.agents.orchestrator import orchestrator
 from app.orchestration.agent_pool import AgentPool
-from app.orchestration.task_graph import TaskGraph, TaskNode
+from app.orchestration.task_graph import TaskGraph, TaskNode, plan_task_graph
 from app.orchestration.task_runner import TaskRunner
 
 
@@ -123,3 +124,25 @@ async def test_direct_drone_command_stays_single_approval_task() -> None:
     assert structured["tool"]["status"] == "approval_required"
     assert structured["_task_trace"][0]["node_id"] == "direct_drone_command"
     assert structured["_agent_results"][0]["agent"] == "direct_drone_command"
+
+
+def test_single_route_task_graph_uses_runtime_artifact_names() -> None:
+    monitor_graph = plan_task_graph(
+        AgentRouteDecision(
+            route="flight_monitor",
+            confidence=0.9,
+            reason="test",
+            source="rules",
+        )
+    )
+    dispatch_graph = plan_task_graph(
+        AgentRouteDecision(
+            route="fleet_dispatch",
+            confidence=0.9,
+            reason="test",
+            source="rules",
+        )
+    )
+
+    assert monitor_graph.nodes[0].output_artifacts == ["monitoring"]
+    assert dispatch_graph.nodes[0].output_artifacts == ["dispatch_plan"]

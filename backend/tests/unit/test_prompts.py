@@ -12,11 +12,10 @@ from app.prompts.skyops_prompts import (
 from app.orchestration.prompt_chain import PROMPT_CHAIN_PROMPTS, build_prompt_chain_trace
 
 
-def test_arbitration_prompt_has_four_labels() -> None:
-    assert "A：无人机任务/执行指令" in ARBITRATION_SYSTEM_PROMPT
-    assert "B：无人机使用说明/故障咨询" in ARBITRATION_SYSTEM_PROMPT
-    assert "C：闲聊与百科" in ARBITRATION_SYSTEM_PROMPT
-    assert "D：无意义输入" in ARBITRATION_SYSTEM_PROMPT
+def test_arbitration_prompt_has_binary_labels() -> None:
+    assert "OPERATE：需要进入无人机业务链路" in ARBITRATION_SYSTEM_PROMPT
+    assert "CHAT：不进入无人机业务链路" in ARBITRATION_SYSTEM_PROMPT
+    assert "只输出一个词：OPERATE 或 CHAT" in ARBITRATION_SYSTEM_PROMPT
 
 
 def test_safety_boundary_is_shared_across_prompts() -> None:
@@ -73,7 +72,7 @@ def test_prompt_chain_trace_exposes_stage_gates_without_prompt_bodies() -> None:
                 "nodes": [{"id": "direct_drone_command", "agent_card": {"name": "command_agent"}}],
             }
         },
-        route_decision={"route": "direct_drone_command", "arbitration_label": "A", "source": "rules", "reason": "test"},
+        route_decision={"route": "direct_drone_command", "arbitration_label": "OPERATE", "source": "rules", "reason": "test"},
         result={"tool": {"status": "approval_required", "approval_id": "appr_001"}, "_agent_results": [{"agent": "direct_drone_command"}]},
         final_nlg_debug={"used": False, "reason": "fallback"},
         rewrite_debug={"used": True, "cost_ms": 1.0},

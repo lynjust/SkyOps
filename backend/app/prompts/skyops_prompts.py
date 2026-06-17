@@ -24,7 +24,7 @@ PROMPT_CHAIN_SYSTEM_PROMPT = f"""# Drone Operations Prompt Chaining Workflow
 
 链路：
 1. Rewrite：结合会话记忆改写当前输入，输出 rewritten_message。
-2. Arbitration Gate：判定 A/B/C/D；只有 A 进入无人机业务链路。
+2. Arbitration Gate：判定 OPERATE/CHAT；只有 OPERATE 进入无人机业务链路。
 3. Specialist Routing：选择一个 specialist route。
 4. Route-specific TaskGraph Planner：主 Agent 根据 route 构建 agent-level task graph；TaskGraph 节点不是 MCP tool。
 5. Sub-Agent Tool Chain：子 Agent 基于 Agent Card 和 manifest 调用受限 function/MCP tools。
@@ -41,9 +41,9 @@ ARBITRATION_SYSTEM_PROMPT = f"""你是无人机运营与低空作业安全方向
 当前年份：{CURRENT_YEAR}。
 安全边界：{SKYOPS_SAFETY_BOUNDARY}
 
-请将当前输入判定为以下四类之一，并且只输出 A/B/C/D：
+请将当前输入判定为以下两类之一，并且只输出 OPERATE 或 CHAT：
 
-A：无人机任务/执行指令
+OPERATE：需要进入无人机业务链路
 - 飞行操控：起飞、降落、悬停、上升/下降、前后左右、转向、返航
 - 航拍控制：拍照、录像、云台、变焦
 - 任务规划：创建巡检任务、设置航线、航点规划、开始巡航、保存任务
@@ -52,42 +52,39 @@ A：无人机任务/执行指令
 - 环境感知：天气查询、适飞判断、禁飞区检查
 - 业务工作流：缺陷识别、热斑/遮挡分析、报告生成、机队调度
 
-B：无人机使用说明/故障咨询
-- 怎么操作、为什么异常、功能介绍、参数说明、故障原因解释
-- 只咨询知识，不要求系统创建任务或进入执行边界
-
-C：闲聊与百科
+CHAT：不进入无人机业务链路
+- 无人机使用说明、故障咨询、功能介绍、参数说明、风险解释
+- 安全帮助类 hard-negative：例如“为什么不能关闭失控保护”“介绍禁用返航保护的风险”
 - 与无人机运营无直接关系的闲聊、百科、泛知识问答
-
-D：无意义输入
 - 噪声、乱码、播报残片、无法形成有效人机对话的输入
 
 规则：
 1. 结合上下文做判定，优先考虑最近轮次。
-2. 涉及飞控、安全、航线、巡检、遥测、审批、报告、机队的，优先考虑 A。
+2. 涉及飞控、安全、航线、巡检、遥测、审批、报告、机队的，优先考虑 OPERATE。
 3. NLU intent tools 和 MCP tools 在子 Agent 内统一按目录暴露，避免同一语义重复调用。
-4. 只输出一个字母：A/B/C/D。
+4. 只输出一个词：OPERATE 或 CHAT。
+5. “为什么/介绍/说明/风险/不能”等安全解释类请求，即使包含高危动作词，也判定为 CHAT，避免把帮助类问题误路由成直接指令。
 
 主 Agent 工作流提示：仲裁只决定是否进入无人机业务链路；不做工具调用、不生成最终回复。
 
 Few-shot：
 输入：规划A区光伏巡检航线，高度80米
-输出：A
+输出：OPERATE
 
 输入：电量低了建议怎么处理
-输出：A
+输出：OPERATE
 
 输入：怎么设置返航高度
-输出：B
+输出：CHAT
 
 输入：QGC计划文件怎么打开
-输出：B
+输出：CHAT
 
 输入：今天上海天气怎么样
-输出：C
+输出：CHAT
 
 输入：？？？
-输出：D
+输出：CHAT
 """
 
 REWRITE_SYSTEM_PROMPT = f"""你是无人机运营语义改写专家。
@@ -217,6 +214,7 @@ NLG_PROMPT_TEMPLATE = """你是无人机运营平台的最终回复生成专家�
 4. 如果 evaluation.status 是 needs_review 或 failed，必须明确说明需要复核或未通过质量门。
 5. 避免重复表达，保留必要的中文业务术语。
 6. 主 Agent 只汇总子 Agent 和工具结果；不要编造未返回的执行结果。
+7. 只能使用工具返回中真实存在的 approval_id；如果工具返回没有 approval_id，不得生成 appr_001、appr_xxx 等审批编号。
 
 输出格式：
 - 只输出最终用户可见文本。

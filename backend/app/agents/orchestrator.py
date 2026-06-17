@@ -21,6 +21,7 @@ from app.agents.data_analysis_agent import DataAnalysisAgent
 from app.agents.fleet_dispatch_agent import FleetDispatchAgent
 from app.agents.flight_monitor_copilot import FlightMonitorCopilot
 from app.agents.incident_response_agent import IncidentResponseAgent
+from app.agents.intent_gate import intent_gate
 from app.agents.llm_rewrite import rewrite_with_llm
 from app.agents.llm_nlg import generate_final_response, stream_final_response
 from app.agents.mission_planning_agent import MissionPlanningAgent
@@ -36,12 +37,12 @@ from app.llm_tools.skills import select_skill
 from app.llm_tools.skills.toolchain_playbooks import get_toolchain_playbook
 from app.llm_tools.tool_filter import select_tools_for_agent
 from app.mcp.gateway import mcp_gateway
-from app.orchestration.coordinator import OrchestrationCoordinator
+from app.orchestration.coordinator import ArbitrationRecord, OrchestrationCoordinator, OrchestrationPlan, RouteRecord
 from app.orchestration.agent_protocol import AgentTaskEnvelope, AgentTaskResult, get_agent_card
 from app.orchestration.progress_events import arbitration_event, nlg_event, progress_event, route_event, task_graph_event
 from app.orchestration.prompt_chain import build_prompt_chain_trace
 from app.orchestration.subagent_runner import SubAgentRunner
-from app.orchestration.task_graph import TaskNode
+from app.orchestration.task_graph import TaskNode, plan_task_graph
 from app.orchestration.task_runner import TaskRunner
 
 
@@ -157,6 +158,68 @@ class AgentOrchestrator:
             "conversation_id": conversation_id,
             "memory": memory_context,
         }
+        stage_start = time.perf_counter()
+        gate_result = intent_gate.evaluate(request.message)
+        context["intent_gate"] = gate_result.model_dump()
+        timing_ms["intent_gate"] = self._elapsed_ms(stage_start)
+        yield progress_event("intent_gate", "complete", "Intent gate evaluated current query.", context["intent_gate"])
+        if gate_result.should_short_circuit:
+            route_decision = AgentRouteDecision(
+                route="general_chat",
+                confidence=gate_result.confidence,
+                reason="High-confidence noise_reject stopped before rewrite/router.",
+                source="rules",
+                rule_scores={"general_chat": 5},
+                arbitration_label="CHAT",
+                arbitration_source="rules",
+                arbitration_reason="Intent gate short-circuited before rewrite/router.",
+            )
+            orchestration_plan = OrchestrationPlan(
+                arbitration=ArbitrationRecord(label="CHAT", source="rules", reason=route_decision.arbitration_reason, cost=None),
+                route=RouteRecord(route="general_chat", confidence=route_decision.confidence, source="rules", reason=route_decision.reason),
+                route_decision=route_decision,
+                task_graph=plan_task_graph(route_decision),
+                planner_debug={"skipped": True, "reason": "intent_gate_short_circuit"},
+            )
+            result = self._run_general_chat(route_decision, context)
+            result["_intent_gate"] = context["intent_gate"]
+            fallback_message = self._fallback_message(route_decision, result)
+            latest_memory, route_debug = self._finish_chat_turn(
+                conversation_id=conversation_id,
+                request=request,
+                route_decision=route_decision,
+                result=result,
+                response_message=fallback_message,
+                nlg_debug={"used": False, "reason": "intent_gate_short_circuit"},
+                timing_ms=timing_ms,
+                total_start=total_start,
+            )
+            prompt_chain = build_prompt_chain_trace(
+                original_message=request.message,
+                rewritten_message=request.message,
+                orchestration_plan=orchestration_plan,
+                route_decision=route_decision,
+                result=result,
+                final_nlg_debug={"used": False, "reason": "intent_gate_short_circuit"},
+                rewrite_debug={"used": False, "reason": "intent_gate_short_circuit"},
+            )
+            yield {
+                "type": "done",
+                "conversation_id": conversation_id,
+                "message": fallback_message,
+                "structured_result": {
+                    "route": route_decision.model_dump(),
+                    "orchestration": orchestration_plan.model_dump(),
+                    "prompt_chain": prompt_chain,
+                    "agent_result": result,
+                    "memory": latest_memory.compact_context(),
+                    "debug": route_debug,
+                    "route_debug": route_debug,
+                    **result,
+                },
+            }
+            return
+
         context = self._prepare_main_agent_context(context)
         rewritten_message = str(context.get("rewritten_message", request.message))
         rewrite_debug = context.get("rewrite_debug") if isinstance(context.get("rewrite_debug"), dict) else None
@@ -170,7 +233,7 @@ class AgentOrchestrator:
 
         yield progress_event("arbitration", "running", "Running arbitration coordinator.")
         stage_start = time.perf_counter()
-        orchestration_plan = self.coordinator.plan(request.message, context)
+        orchestration_plan = self.coordinator.plan(rewritten_message, context)
         route_decision = orchestration_plan.route_decision
         timing_ms["agent_route"] = self._elapsed_ms(stage_start)
         context = self._attach_skill_context(context, route_decision.route)
@@ -197,6 +260,7 @@ class AgentOrchestrator:
                 result = update.final_result
             else:
                 yield update.event
+        result["_intent_gate"] = context.get("intent_gate", {})
         timing_ms["routed_agent"] = self._elapsed_ms(stage_start)
 
         fallback_message = self._fallback_message(route_decision, result)
@@ -290,10 +354,25 @@ class AgentOrchestrator:
             "conversation_id": conversation_id,
             "memory": memory_context,
         }
+        stage_start = time.perf_counter()
+        gate_result = intent_gate.evaluate(request.message)
+        context["intent_gate"] = gate_result.model_dump()
+        timing_ms["intent_gate"] = self._elapsed_ms(stage_start)
+        if gate_result.should_short_circuit:
+            return self._build_intent_gate_short_circuit(
+                request=request,
+                conversation_id=conversation_id,
+                context=context,
+                timing_ms=timing_ms,
+                total_start=total_start,
+                reason="High-confidence noise_reject stopped before rewrite/router.",
+            )
+
         context = self._prepare_main_agent_context(context)
         rewrite_debug = context.get("rewrite_debug") if isinstance(context.get("rewrite_debug"), dict) else None
+        rewritten_message = str(context.get("rewritten_message", request.message))
         stage_start = time.perf_counter()
-        orchestration_plan = self.coordinator.plan(request.message, context)
+        orchestration_plan = self.coordinator.plan(rewritten_message, context)
         route_decision = orchestration_plan.route_decision
         timing_ms["agent_route"] = self._elapsed_ms(stage_start)
         context = self._attach_skill_context(context, route_decision.route)
@@ -303,6 +382,7 @@ class AgentOrchestrator:
             orchestration_plan.task_graph,
             lambda node, aggregate: self._run_task_node(node, route_decision, context, aggregate),
         )
+        result["_intent_gate"] = context.get("intent_gate", {})
         timing_ms["routed_agent"] = self._elapsed_ms(stage_start)
         return {
             "conversation_id": conversation_id,
@@ -311,6 +391,51 @@ class AgentOrchestrator:
             "result": result,
             "context": context,
             "rewrite_debug": rewrite_debug,
+            "timing_ms": timing_ms,
+            "total_start": total_start,
+        }
+
+    def _build_intent_gate_short_circuit(
+        self,
+        *,
+        request: AgentChatRequest,
+        conversation_id: str,
+        context: dict[str, Any],
+        timing_ms: dict[str, float],
+        total_start: float,
+        reason: str,
+    ) -> dict[str, Any]:
+        """Return a standard prepared payload for high-confidence gate rejects."""
+
+        route_decision = AgentRouteDecision(
+            route="general_chat",
+            confidence=float(context.get("intent_gate", {}).get("confidence", 0.95)) if isinstance(context.get("intent_gate"), dict) else 0.95,
+            reason=reason,
+            source="rules",
+            rule_scores={"general_chat": 5},
+            arbitration_label="CHAT",
+            arbitration_source="rules",
+            arbitration_reason="Intent gate short-circuited before rewrite/router.",
+        )
+        orchestration_plan = OrchestrationPlan(
+            arbitration=ArbitrationRecord(label="CHAT", source="rules", reason=route_decision.arbitration_reason, cost=None),
+            route=RouteRecord(route="general_chat", confidence=route_decision.confidence, source="rules", reason=route_decision.reason),
+            route_decision=route_decision,
+            task_graph=plan_task_graph(route_decision),
+            planner_debug={"skipped": True, "reason": "intent_gate_short_circuit"},
+        )
+        result = self._run_general_chat(route_decision, {**context, "message": request.message})
+        result["_intent_gate"] = context.get("intent_gate", {})
+        result["_task_trace"] = []
+        timing_ms.setdefault("agent_route", 0.0)
+        timing_ms.setdefault("routed_agent", 0.0)
+        return {
+            "conversation_id": conversation_id,
+            "route_decision": route_decision,
+            "orchestration_plan": orchestration_plan,
+            "result": result,
+            "context": {**context, "rewritten_message": request.message, "rewrite_debug": {"used": False, "reason": "intent_gate_short_circuit"}},
+            "rewrite_debug": {"used": False, "reason": "intent_gate_short_circuit"},
             "timing_ms": timing_ms,
             "total_start": total_start,
         }
@@ -364,6 +489,7 @@ class AgentOrchestrator:
             "arbitration_reason": route_decision.arbitration_reason,
             "arbitration_cost_ms": round(route_decision.arbitration_cost * 1000, 2) if route_decision.arbitration_cost is not None else None,
             "arbitration_error": route_decision.arbitration_error,
+            "intent_gate": result.get("_intent_gate", {}) if isinstance(result.get("_intent_gate"), dict) else {},
             "timing_ms": timing_ms,
             "final_nlg": nlg_debug,
             "task_trace": result.get("_task_trace", []) if isinstance(result.get("_task_trace"), list) else [],
@@ -439,7 +565,7 @@ class AgentOrchestrator:
         allowed["context_policy"] = {
             "message": "rewritten_only",
             "long_term_memory": "hook_loaded",
-            "tool_manifest": "route_playbook_namespace_keyword_top_n",
+            "tool_manifest": "manifest_rule_prefilter_query_tool_scorer_top_k",
             "input_artifacts": node.input_artifacts,
         }
         for artifact_name in node.input_artifacts:
@@ -563,24 +689,25 @@ class AgentOrchestrator:
         """Return a non-tool result for help, general chat, and unsupported input."""
 
         message = str(context.get("message", ""))
-        label = route_decision.arbitration_label or "C"
-        if label == "B":
+        label = route_decision.arbitration_label or "CHAT"
+        gate = context.get("intent_gate") if isinstance(context.get("intent_gate"), dict) else {}
+        if gate.get("response_type") == "clarify" or gate.get("safety_hint") == "clarify":
+            answer = "这条输入暂时无法形成有效请求。请补充要查询的无人机、任务、航线、遥测或报告信息。"
+        elif len(message.strip()) < 2:
+            answer = "这条输入暂时无法形成有效请求。请补充要查询的无人机、任务、航线、遥测或报告信息。"
+        elif any(word in message for word in ["怎么", "如何", "说明", "教程", "为什么", "功能", "风险", "不能"]):
             answer = (
                 "无人机操作通常先创建任务或选择航线，再做飞前检查，确认电量、GPS/RTK、载荷、天气和空域；"
                 "涉及起飞、降落、返航、急停等安全关键动作时，只能生成建议或审批请求，不能由 AI 直接执行。"
             )
-        elif label == "D":
-            answer = "这条输入暂时无法形成有效请求。请补充要查询的无人机、任务、航线、遥测或报告信息。"
-        elif label == "C":
-            answer = "我主要负责 SkyOps 无人机运营相关问题，包括任务规划、飞前检查、飞行监控、异常处置、数据分析、报告生成和机队调度。"
         else:
-            answer = "我可以帮助创建任务、飞前检查、飞行监控、异常处置、数据分析、报告生成和机队调度。"
+            answer = "我主要负责 SkyOps 无人机运营相关问题，包括任务规划、飞前检查、飞行监控、异常处置、数据分析、报告生成和机队调度。"
         return {
             "answer": answer,
             "question": message,
             "arbitration_label": label,
             "tool_scope": "none",
-            "tool_execution": "skipped_non_operational_arbitration" if label != "A" else "skipped_general_chat",
+            "tool_execution": "skipped_non_operational_arbitration" if label != "OPERATE" else "skipped_general_chat",
         }
 
     async def _run_direct_drone_command(self, context: dict[str, Any]) -> dict[str, Any]:

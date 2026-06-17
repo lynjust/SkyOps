@@ -182,6 +182,11 @@ def plan_task_graph(route_decision: AgentRouteDecision) -> TaskGraph:
     if route == "direct_drone_command":
         tool_scope = "approval_required"
     card = get_agent_card(route).model_dump()
+    output_artifact_by_route = {
+        "flight_monitor": "monitoring",
+        "fleet_dispatch": "dispatch_plan",
+        "direct_drone_command": "direct_drone_command",
+    }
     return TaskGraph(
         graph_id=f"skyops_{route}_single",
         route=route,
@@ -194,7 +199,7 @@ def plan_task_graph(route_decision: AgentRouteDecision) -> TaskGraph:
                 tool_scope=tool_scope,
                 retry_count=0 if route == "direct_drone_command" else 1,
                 agent_card=card,
-                output_artifacts=[route],
+                output_artifacts=[output_artifact_by_route.get(route, route)],
             )
         ],
     )

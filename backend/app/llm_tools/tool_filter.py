@@ -29,6 +29,7 @@ from app.llm_tools.agent_tool_manifest import agent_route_for_name
 from app.llm_tools.skills.toolchain_playbooks import ToolchainPlaybook, get_toolchain_playbook
 
 DEFAULT_MAX_TOOLS_PER_AGENT = 10
+DEFAULT_TOOL_SCORER_CANDIDATES = 50
 
 ROUTE_CATEGORY_HINTS: dict[str, set[str]] = {
     "mission_planning": {"mission", "qgc_plan", "qgc.plan", "planning", "mapping", "maps", "safety", "payload"},
@@ -97,6 +98,17 @@ def max_tools_per_agent() -> int:
     return max(1, value)
 
 
+def tool_scorer_candidate_limit() -> int:
+    """Return how many prefiltered tools should reach the query-tool scorer."""
+
+    raw = os.getenv("SKYOPS_TOOL_SCORER_CANDIDATES", str(DEFAULT_TOOL_SCORER_CANDIDATES))
+    try:
+        value = int(raw)
+    except ValueError:
+        return DEFAULT_TOOL_SCORER_CANDIDATES
+    return max(1, value)
+
+
 def select_tools_for_agent(
     *,
     message: str,
@@ -136,12 +148,21 @@ def select_tools_for_agent(
         return _with_filter_debug(manifest, [], required_tools, budget, route_name, agent, skill, over_budget=False)
 
     required_names = set(required_tools)
-    candidates: list[tuple[float, dict[str, Any], dict[str, Any]]] = []
+    preliminary_candidates: list[tuple[float, dict[str, Any], dict[str, Any]]] = []
     for tool in mcp_tools:
         if not _permission_allowed(tool, route_name, required=tool.get("name") in required_names):
             continue
         score, reasons = _score_tool(message, route_name, agent_group, tool, required=tool.get("name") in required_names, skill=skill)
-        candidates.append((score, tool, reasons))
+        preliminary_candidates.append((score, tool, reasons))
+
+    compact_query = _compact_tool_query(message, route_name, agent_group)
+    candidate_limit = tool_scorer_candidate_limit()
+    candidates_for_scorer = _prefilter_for_query_tool_scorer(preliminary_candidates, required_names, candidate_limit)
+    candidates: list[tuple[float, dict[str, Any], dict[str, Any]]] = []
+    for score, tool, reasons in candidates_for_scorer:
+        scorer_score, scorer_reasons = _query_tool_scorer(compact_query, route_name, agent_group, tool)
+        merged_reasons = {**reasons, "query_tool_scorer": scorer_reasons}
+        candidates.append((score + scorer_score, tool, merged_reasons))
 
     by_name = {str(tool.get("name")): (score, tool, reasons) for score, tool, reasons in candidates}
     selected_names: list[str] = []
@@ -182,6 +203,14 @@ def select_tools_for_agent(
         over_budget=len(required_tools) > budget,
         dropped_count=max(0, len(mcp_tools) - len(selected_mcp_tools)),
         score_debug=score_debug,
+        scorer_debug={
+            "source": "rules_query_tool_scorer",
+            "candidate_limit": candidate_limit,
+            "prefiltered_count": len(candidates_for_scorer),
+            "initial_candidate_count": len(preliminary_candidates),
+            "compact_query": compact_query,
+            "input_fields": ["rewritten_query", "route", "agent", "tool_name", "tool_desc"],
+        },
     )
 
 
@@ -232,6 +261,7 @@ def _with_filter_debug(
     over_budget: bool,
     dropped_count: int = 0,
     score_debug: dict[str, Any] | None = None,
+    scorer_debug: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     selected_mcp_names = {str(tool.get("name") or "") for tool in selected_mcp_tools}
     selected_canonical = [
@@ -263,7 +293,7 @@ def _with_filter_debug(
         "required_tools": list(required_tools),
         "dropped_tools_count": dropped_count,
         "filter_debug": {
-            "strategy": "route_playbook_namespace_keyword_bm25",
+            "strategy": "manifest_rule_prefilter_query_tool_scorer",
             "route": route,
             "agent": agent,
             "max_tools": budget,
@@ -271,8 +301,65 @@ def _with_filter_debug(
             "required_count": len(required_tools),
             "over_budget_required": over_budget,
             "skill_id": skill.get("skill_id") if isinstance(skill, dict) else None,
+            "scorer": scorer_debug or {"source": "skipped"},
             "score_debug": score_debug or {},
         },
+    }
+
+
+def _prefilter_for_query_tool_scorer(
+    candidates: list[tuple[float, dict[str, Any], dict[str, Any]]],
+    required_names: set[str],
+    limit: int,
+) -> list[tuple[float, dict[str, Any], dict[str, Any]]]:
+    """Keep required tools plus the best cheap-rule candidates for reranking."""
+
+    required = [item for item in candidates if str(item[1].get("name") or "") in required_names]
+    selected_names = {str(item[1].get("name") or "") for item in required}
+    optional = sorted(
+        (item for item in candidates if str(item[1].get("name") or "") not in selected_names),
+        key=lambda item: (-item[0], str(item[1].get("name") or "")),
+    )
+    remaining = max(0, limit - len(required))
+    return required + optional[:remaining]
+
+
+def _compact_tool_query(message: str, route: str, agent: str) -> str:
+    """Build the short query used by the tool recall scorer.
+
+    It intentionally avoids full history and memory. The input mirrors the
+    future BERT pair scorer: rewritten_query + route + agent.
+    """
+
+    text = " ".join(str(message).split())
+    if len(text) > 220:
+        text = text[:220]
+    return f"[QUERY] {text} [ROUTE] {route} [AGENT] {agent}"
+
+
+def _query_tool_scorer(compact_query: str, route: str, agent: str, tool: dict[str, Any]) -> tuple[float, dict[str, Any]]:
+    """Score one compact query/tool pair.
+
+    This is the swappable seam for a BERT cross-encoder. The current rule scorer
+    keeps the runtime dependency-free while preserving the same input contract.
+    """
+
+    tool_text = " ".join(
+        str(tool.get(key) or "")
+        for key in ("name", "namespace", "category", "description", "permission_level")
+    )
+    query_tokens = _tokens(" ".join([compact_query, _query_expansion(compact_query, route)]))
+    tool_tokens = _tokens(tool_text)
+    overlap = sorted((set(query_tokens) & set(tool_tokens)))[:8]
+    relevance = _bm25_like(query_tokens, tool_tokens)
+    score = min(240.0, relevance * 24.0 + len(overlap) * 18.0)
+    return score, {
+        "source": "rules",
+        "score": round(score, 3),
+        "route": route,
+        "agent": agent,
+        "tool_name": tool.get("name"),
+        "overlap": overlap,
     }
 
 
